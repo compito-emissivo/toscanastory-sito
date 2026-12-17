@@ -69,25 +69,24 @@ jobs:
           case "$DIR" in */) ;; *) DIR="$DIR/";; esac
           echo "Cartella di destinazione: $DIR (dominio)"
           FTP="set ftp:ssl-allow yes; set ssl:verify-certificate no;"
-          # Una sola volta: il web.config del vecchio sito viene rinominato (non cancellato)
-          # in web.config.vecchio-sito, prima che il nostro lo sostituisca.
-          if ! lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP cls -1 ${DIR}web.config.vecchio-sito; bye" 2>/dev/null | grep -q vecchio-sito; then
-            lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP mv ${DIR}web.config ${DIR}web.config.vecchio-sito; bye" \
-              && echo "Vecchio web.config salvato come web.config.vecchio-sito" \
-              || echo "Nessun vecchio web.config da salvare"
+          # RIPRISTINO: il nostro web.config dava "Runtime Error" su Aruba.
+          # Rimette il web.config originale del vecchio sito (salvato come web.config.vecchio-sito)
+          # e mostra solo i NOMI delle sue sezioni (il repo è pubblico: niente contenuto nei log).
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP get ${DIR}web.config.vecchio-sito -o /tmp/originale.config; bye" || true
+          if [ -s /tmp/originale.config ]; then
+            echo "Sezioni del web.config originale:"; grep -o '<[A-Za-z][A-Za-z0-9._:-]*' /tmp/originale.config | sort | uniq -c
+            lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP put /tmp/originale.config -o ${DIR}web.config; bye" && echo "web.config originale rimesso"
           fi
           # Carica solo file nuovi o cambiati. Non cancella nulla sul server
           # (il vecchio sito resta finché non lo togliamo a mano).
-          # web.config si ricarica sempre con put (mirror a volte lo salta).
           # --no-perms: l'FTP di Aruba Windows non accetta il cambio permessi (SITE CHMOD).
           lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
             $FTP
             mirror --reverse --only-newer --no-perms --parallel=4 --verbose \
               --exclude-glob .git/ --exclude-glob .github/ \
               --exclude-glob tools/ --exclude-glob foto-originali/ \
-              --exclude-glob README.md --exclude-glob .gitignore --exclude-glob .htaccess \
+              --exclude-glob README.md --exclude-glob .gitignore --exclude-glob .htaccess --exclude-glob web.config \
               ./ $DIR;
-            put web.config -o ${DIR}web.config;
             echo Configurazione sul server:; cls -l ${DIR}web.config*;
             bye"
           echo "Sito caricato" >> "$GITHUB_STEP_SUMMARY"
