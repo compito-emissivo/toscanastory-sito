@@ -4,7 +4,8 @@
 #     FTP_HOST      es. ftp.toscanastory.com
 #     FTP_USER      utente FTP di Aruba
 #     FTP_PASSWORD  password FTP di Aruba
-#     FTP_DIR       cartella radice del sito su Aruba (dove va index.html): su questo hosting è /
+#     FTP_DIR       cartella radice del sito su Aruba (dove va index.html): su questo hosting è /toscanastory.com/
+#                   (la radice FTP "/" non è scrivibile: se il segreto vale "/" si usa /toscanastory.com/)
 # Finché i segreti non ci sono, il workflow si ferma senza caricare nulla.
 
 name: Pubblica su Aruba
@@ -63,14 +64,24 @@ jobs:
           sudo apt-get install -y -qq lftp
           # Ripulisce la cartella di destinazione da virgolette e spazi messi per sbaglio nel segreto
           DIR=$(printf '%s' "$FTP_DIR" | tr -d '"'"'"' \r\n')
-          [ -z "$DIR" ] && DIR="/"
+          # La radice FTP "/" di Aruba Windows non è scrivibile: il sito va in /toscanastory.com/
+          if [ -z "$DIR" ] || [ "$DIR" = "/" ]; then DIR="/toscanastory.com/"; fi
+          case "$DIR" in */) ;; *) DIR="$DIR/";; esac
+          echo "Cartella di destinazione: $DIR (dominio)"
+          FTP="set ftp:ssl-allow yes; set ssl:verify-certificate no;"
+          # Una sola volta: il web.config del vecchio sito viene rinominato (non cancellato)
+          # in web.config.vecchio-sito, prima che il nostro lo sostituisca.
+          if ! lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP cls -1 ${DIR}web.config.vecchio-sito; bye" 2>/dev/null | grep -q vecchio-sito; then
+            lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP mv ${DIR}web.config ${DIR}web.config.vecchio-sito; bye" \
+              && echo "Vecchio web.config salvato come web.config.vecchio-sito" \
+              || echo "Nessun vecchio web.config da salvare"
+          fi
           # Carica solo file nuovi o cambiati. Non cancella nulla sul server
           # (il vecchio sito resta finché non lo togliamo a mano).
+          # --no-perms: l'FTP di Aruba Windows non accetta il cambio permessi (SITE CHMOD).
           lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
-            set ftp:ssl-allow yes;
-            set ssl:verify-certificate no;
-            echo Cartelle sul server:; cls -1 /toscanastory.com/;
-            mirror --reverse --only-newer --parallel=4 --verbose \
+            $FTP
+            mirror --reverse --only-newer --no-perms --parallel=4 --verbose \
               --exclude-glob .git/ --exclude-glob .github/ \
               --exclude-glob tools/ --exclude-glob foto-originali/ \
               --exclude-glob README.md --exclude-glob .gitignore --exclude-glob .htaccess \
