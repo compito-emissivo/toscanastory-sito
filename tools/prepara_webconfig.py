@@ -1,0 +1,46 @@
+"""Prepara il web.config per Aruba (IIS) partendo dall'originale del server.
+
+Uso: python3 tools/prepara_webconfig.py originale.config nuovo.config
+
+- Tiene tutto quello che c'era (es. system.web/compilation, che ad Aruba serve).
+- Toglie solo le regole di rewrite che mandano verso la vecchia cartella public/.
+- Aggiunge i tipi di file che IIS non conosce: .webp (foto) e .woff2 (font).
+Stampa solo nomi di regole e sezioni, mai valori riservati (il repo è pubblico).
+"""
+import sys
+import xml.etree.ElementTree as ET
+
+src, dst = sys.argv[1], sys.argv[2]
+tree = ET.parse(src)
+root = tree.getroot()
+ws = root.find("system.webServer")
+if ws is None:
+    ws = ET.SubElement(root, "system.webServer")
+
+# 1. Regole verso public/: via
+rules = ws.find("rewrite/rules")
+if rules is not None:
+    for rule in list(rules.findall("rule")):
+        action = rule.find("action")
+        url = (action.get("url", "") if action is not None else "").lower()
+        if "public" in url:
+            rules.remove(rule)
+            print("Tolta la regola verso public/:", rule.get("name"))
+        else:
+            print("Regola mantenuta:", rule.get("name"))
+    if len(rules) == 0:
+        ws.remove(ws.find("rewrite"))
+
+# 2. Tipi di file moderni (remove prima di add evita doppioni)
+sc = ws.find("staticContent")
+if sc is None:
+    sc = ET.SubElement(ws, "staticContent")
+for ext, mime in ((".webp", "image/webp"), (".woff2", "font/woff2")):
+    for el in list(sc):
+        if el.get("fileExtension") == ext:
+            sc.remove(el)
+    ET.SubElement(sc, "remove", fileExtension=ext)
+    ET.SubElement(sc, "mimeMap", fileExtension=ext, mimeType=mime)
+
+tree.write(dst, encoding="utf-8", xml_declaration=True)
+print("Sezioni del nuovo web.config:", sorted({el.tag for el in root.iter()}))
