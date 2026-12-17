@@ -2,7 +2,7 @@
 /**
  * Toscana Story · invio del modulo contatti.
  * Riceve i dati dal modulo (POST), li controlla e li invia per email a ciao@toscanastory.com.
- * Pensato per l'hosting Aruba (funzione mail() di PHP). Nessuna libreria esterna.
+ * Pensato per Aruba Hosting Windows (funzione mail() di PHP 8.2). Nessuna libreria esterna.
  */
 declare(strict_types=1);
 
@@ -100,6 +100,7 @@ if (!$errors) {
         'Content-Transfer-Encoding: 8bit',
     ]);
 
+    // Su Windows il quinto parametro (-f) è ignorato: il mittente lo dà l'intestazione From
     if (mail(MAIL_TO, $subject, $body, $headers, '-f' . MAIL_FROM)) {
         header('Location: ' . $pages['thanks'], true, 303);
         exit;

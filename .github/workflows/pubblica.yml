@@ -4,7 +4,7 @@
 #     FTP_HOST      es. ftp.toscanastory.com
 #     FTP_USER      utente FTP di Aruba
 #     FTP_PASSWORD  password FTP di Aruba
-#     FTP_DIR       cartella radice del dominio su Aruba (dove va index.html), es. /www.toscanastory.com/
+#     FTP_DIR       cartella radice del sito su Aruba (dove va index.html): su questo hosting è /
 # Finché i segreti non ci sono, il workflow si ferma senza caricare nulla.
 
 name: Pubblica su Aruba
@@ -29,8 +29,11 @@ jobs:
         id: check
         env:
           FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
         run: |
-          if [ -z "$FTP_HOST" ]; then
+          if [ -z "$FTP_HOST" ] || [ -z "$FTP_USER" ] || [ -z "$FTP_PASSWORD" ] || [ -z "$FTP_DIR" ]; then
             echo "Dati FTP mancanti: niente da pubblicare." >> "$GITHUB_STEP_SUMMARY"
             echo "ok=false" >> "$GITHUB_OUTPUT"
           else
@@ -66,7 +69,7 @@ jobs:
             mirror --reverse --only-newer --parallel=4 --verbose \
               --exclude-glob .git/ --exclude-glob .github/ \
               --exclude-glob tools/ --exclude-glob foto-originali/ \
-              --exclude-glob README.md --exclude-glob .gitignore \
+              --exclude-glob README.md --exclude-glob .gitignore --exclude-glob .htaccess \
               ./ \"$FTP_DIR\";
             bye"
           echo "Sito caricato in $FTP_DIR" >> "$GITHUB_STEP_SUMMARY"

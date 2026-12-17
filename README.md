@@ -24,13 +24,13 @@ Ogni modifica salvata sul ramo `main` va online da sola in circa un minuto
 **Actions → Pubblica su Aruba → Run workflow**.
 
 I dati FTP di Aruba si inseriscono una sola volta in
-**Settings → Secrets and variables → Actions**: `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR`.
+**Settings → Secrets and variables → Actions**: `FTP_HOST` (ftp.toscanastory.com), `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR` (`/`).
 Non vanno mai scritti nei file né in chat.
 
 ## Dove sta il sito
 
 Il sito va nella **radice del dominio** (www.toscanastory.com), non più in `/public/`.
-Il file `.htaccess` porta chi apre i vecchi indirizzi `/public/...` alla nuova home.
+L'hosting è **Aruba Hosting Windows** (IIS, PHP 8.2): la configurazione del server è in `web.config`, che porta chi apre i vecchi indirizzi `/public/...` alla nuova home. Il file `.htaccess` resta solo come riferimento per un eventuale hosting Linux e non viene caricato.
 Dopo la prima pubblicazione la vecchia cartella `public/` va rinominata (es. `public_backup_2026-12`), non cancellata.
 
 ## Come si cambia una foto
