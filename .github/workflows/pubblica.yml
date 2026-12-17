@@ -69,7 +69,7 @@ jobs:
           lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
             set ftp:ssl-allow yes;
             set ssl:verify-certificate no;
-            echo Cartelle sul server:; cls -1 --filesize /;
+            echo Cartelle sul server:; cls -1 /toscanastory.com/;
             mirror --reverse --only-newer --parallel=4 --verbose \
               --exclude-glob .git/ --exclude-glob .github/ \
               --exclude-glob tools/ --exclude-glob foto-originali/ \
