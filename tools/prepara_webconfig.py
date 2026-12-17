@@ -5,6 +5,7 @@ Uso: python3 tools/prepara_webconfig.py originale.config nuovo.config
 - Tiene tutto quello che c'era (es. system.web/compilation, che ad Aruba serve).
 - Toglie solo le regole di rewrite che mandano verso la vecchia cartella public/
   e aggiunge il redirect 301 da /public/... alla nuova home.
+- Imposta la pagina 404 personalizzata (/404.html).
 - Aggiunge i tipi di file che IIS non conosce: .webp (foto) e .woff2 (font).
 Stampa solo nomi di regole e sezioni, mai valori riservati (il repo è pubblico).
 """
@@ -55,6 +56,19 @@ for ext, mime in ((".webp", "image/webp"), (".woff2", "font/woff2")):
             sc.remove(el)
     ET.SubElement(sc, "remove", fileExtension=ext)
     ET.SubElement(sc, "mimeMap", fileExtension=ext, mimeType=mime)
+
+# 3. Pagina "non trovata" personalizzata (404.html)
+he = ws.find("httpErrors")
+if he is None:
+    he = ET.SubElement(ws, "httpErrors")
+he.set("errorMode", "Custom")
+he.set("existingResponse", "Auto")
+for el in list(he):
+    if el.get("statusCode") == "404":
+        he.remove(el)
+ET.SubElement(he, "remove", statusCode="404", subStatusCode="-1")
+ET.SubElement(he, "error", statusCode="404", path="/404.html", responseMode="ExecuteURL")
+print("Aggiunta la pagina 404 personalizzata")
 
 tree.write(dst, encoding="utf-8", xml_declaration=True)
 print("Sezioni del nuovo web.config:", sorted({el.tag for el in root.iter()}))
