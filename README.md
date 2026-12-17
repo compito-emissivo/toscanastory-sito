@@ -1,0 +1,47 @@
+# Toscana Story · sito Brand Events
+
+Sito di www.toscanastory.com in HTML, CSS e JavaScript puri, più un file PHP per il modulo contatti.
+Inglese in `/`, italiano in `/it/`.
+
+## Cartelle
+
+| Cartella | Contenuto |
+| --- | --- |
+| `index.html`, `it/` | Pagine principali (EN, IT) |
+| `privacy/`, `it/privacy/` | Informativa privacy e cookie |
+| `thanks/`, `it/grazie/` | Conferma dopo l'invio del modulo |
+| `css/style.css` | Tutto lo stile; i colori sono variabili in cima al file |
+| `js/` | Menu, selettore lingua, foto a schermo intero, modulo |
+| `php/send.php` | Riceve il modulo e invia l'email a ciao@toscanastory.com |
+| `assets/` | Logo, font, icone, foto per il web |
+| `foto-originali/` | Foto originali (non vanno online) |
+| `tools/` | Script per ottimizzare le foto (non va online) |
+
+## Come si pubblica
+
+Ogni modifica salvata sul ramo `main` va online da sola in circa un minuto
+(workflow `.github/workflows/pubblica.yml`). Si può anche lanciare a mano da
+**Actions → Pubblica su Aruba → Run workflow**.
+
+I dati FTP di Aruba si inseriscono una sola volta in
+**Settings → Secrets and variables → Actions**: `FTP_HOST`, `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR`.
+Non vanno mai scritti nei file né in chat.
+
+## Dove sta il sito
+
+Il sito va nella **radice del dominio** (www.toscanastory.com), non più in `/public/`.
+Il file `.htaccess` porta chi apre i vecchi indirizzi `/public/...` alla nuova home.
+Dopo la prima pubblicazione la vecchia cartella `public/` va rinominata (es. `public_backup_2026-12`), non cancellata.
+
+## Come si cambia una foto
+
+1. Metti la foto nuova in `foto-originali/`, con lo stesso nome della vecchia (es. `style-picnic.jpg`).
+2. Cancella in `assets/img/` le versioni vecchie di quella foto (`style-picnic-*`).
+3. Salva: alla pubblicazione le versioni per il web vengono rifatte in automatico.
+
+Una foto con un nome nuovo va anche aggiunta nell'HTML: chiedilo a Claude.
+
+## Come si cambia un testo
+
+Cerca la frase in `index.html` (inglese) o `it/index.html` (italiano) e modificala.
+Ricordati di cambiare la stessa frase anche nell'altra lingua.

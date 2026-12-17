@@ -1,0 +1,28 @@
+# Toscana Story · configurazione Apache (Aruba)
+
+# Pagina "non trovata"
+ErrorDocument 404 /404.html
+
+# Niente elenco dei file nelle cartelle
+Options -Indexes
+
+# Vecchio indirizzo: tutto ciò che stava in www.toscanastory.com/public/ porta alla nuova home.
+# Il vecchio sito non ha pagine corrispondenti, quindi tutto va alla home (redirect permanente).
+RedirectMatch 301 ^/public(/.*)?$ /
+
+# Cache lunga per immagini, font, CSS e JS (il browser non li riscarica a ogni visita)
+<IfModule mod_expires.c>
+  ExpiresActive On
+  ExpiresByType image/webp "access plus 1 year"
+  ExpiresByType image/jpeg "access plus 1 year"
+  ExpiresByType image/svg+xml "access plus 1 year"
+  ExpiresByType font/woff2 "access plus 1 year"
+  ExpiresByType text/css "access plus 1 week"
+  ExpiresByType application/javascript "access plus 1 week"
+  ExpiresByType text/javascript "access plus 1 week"
+</IfModule>
+
+# Compressione dei file di testo
+<IfModule mod_deflate.c>
+  AddOutputFilterByType DEFLATE text/html text/css application/javascript text/javascript image/svg+xml
+</IfModule>

@@ -1,0 +1,8 @@
+# File di sistema ed editor
+.DS_Store
+Thumbs.db
+.vscode/
+*.swp
+# Dati riservati: non vanno mai nel repository
+.env
+*.env

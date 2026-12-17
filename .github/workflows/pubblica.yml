@@ -1,0 +1,72 @@
+# Pubblica il sito su Aruba a ogni modifica del ramo main.
+# I dati FTP NON stanno qui: si inseriscono una volta in GitHub
+#   Settings → Secrets and variables → Actions:
+#     FTP_HOST      es. ftp.toscanastory.com
+#     FTP_USER      utente FTP di Aruba
+#     FTP_PASSWORD  password FTP di Aruba
+#     FTP_DIR       cartella radice del dominio su Aruba (dove va index.html), es. /www.toscanastory.com/
+# Finché i segreti non ci sono, il workflow si ferma senza caricare nulla.
+
+name: Pubblica su Aruba
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:        # pulsante "Run workflow" per pubblicare a mano
+
+concurrency:
+  group: pubblica
+  cancel-in-progress: false
+
+jobs:
+  pubblica:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Scarica il codice
+        uses: actions/checkout@v4
+
+      - name: Controlla che i dati FTP ci siano
+        id: check
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+        run: |
+          if [ -z "$FTP_HOST" ]; then
+            echo "Dati FTP mancanti: niente da pubblicare." >> "$GITHUB_STEP_SUMMARY"
+            echo "ok=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "ok=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Prepara Python
+        if: steps.check.outputs.ok == 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Ottimizza le foto nuove
+        if: steps.check.outputs.ok == 'true'
+        run: |
+          pip install --quiet Pillow
+          python tools/ottimizza_foto.py
+
+      - name: Carica su Aruba via FTP
+        if: steps.check.outputs.ok == 'true'
+        env:
+          FTP_HOST: ${{ secrets.FTP_HOST }}
+          FTP_USER: ${{ secrets.FTP_USER }}
+          FTP_PASSWORD: ${{ secrets.FTP_PASSWORD }}
+          FTP_DIR: ${{ secrets.FTP_DIR }}
+        run: |
+          sudo apt-get install -y -qq lftp
+          # Carica solo file nuovi o cambiati. Non cancella nulla sul server
+          # (il vecchio sito resta finché non lo togliamo a mano).
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
+            set ftp:ssl-allow yes;
+            set ssl:verify-certificate no;
+            mirror --reverse --only-newer --parallel=4 --verbose \
+              --exclude-glob .git/ --exclude-glob .github/ \
+              --exclude-glob tools/ --exclude-glob foto-originali/ \
+              --exclude-glob README.md --exclude-glob .gitignore \
+              ./ \"$FTP_DIR\";
+            bye"
+          echo "Sito caricato in $FTP_DIR" >> "$GITHUB_STEP_SUMMARY"
