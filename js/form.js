@@ -8,6 +8,14 @@ export function initForm() {
   const ts = form.querySelector('[data-form-ts]');
   if (ts) ts.value = String(Date.now());
 
+  // Calendario della data: niente giorni già passati
+  const date = form.querySelector('input[type="date"]');
+  if (date) {
+    const d = new Date();
+    const pad = (n) => String(n).padStart(2, '0');
+    date.min = `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+  }
+
   const status = form.querySelector('[data-form-status]');
   const button = form.querySelector('button[type="submit"]');
 

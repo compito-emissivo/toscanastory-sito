@@ -555,8 +555,8 @@
                   <option>Altro</option>
                 </select></div>
               <div class="field field--half"><label for="f-date">Data indicativa <span class="opt">(facoltativo)</span></label>
-                <input id="f-date" name="date" type="text" maxlength="60" aria-describedby="f-date-hint">
-                <p class="hint" id="f-date-hint">Un mese o una data precisa</p></div>
+                <input id="f-date" name="date" type="date" min="2026-01-01" max="2030-12-31" aria-describedby="f-date-hint">
+                <p class="hint" id="f-date-hint">Data non ancora decisa? Lasciate vuoto e scrivetelo nel messaggio</p></div>
               <div class="field field--half"><label for="f-guests">Numero di ospiti <span class="opt">(facoltativo)</span></label>
                 <input id="f-guests" name="guests" type="number" inputmode="numeric" min="1" max="999" aria-describedby="f-guests-hint">
                 <p class="hint" id="f-guests-hint">Da 20 a 200</p></div>

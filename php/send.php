@@ -63,6 +63,10 @@ $data = [
     'message'    => field('message', 4000),
     'privacy'    => field('privacy', 3),
 ];
+// La data arriva dal calendario come AAAA-MM-GG: nell'email la scriviamo GG/MM/AAAA
+if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $data['date'], $m)) {
+    $data['date'] = "$m[3]/$m[2]/$m[1]";
+}
 
 $errors = [];
 $msg = [
