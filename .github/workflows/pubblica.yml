@@ -73,6 +73,6 @@ jobs:
               --exclude-glob .git/ --exclude-glob .github/ \
               --exclude-glob tools/ --exclude-glob foto-originali/ \
               --exclude-glob README.md --exclude-glob .gitignore --exclude-glob .htaccess \
-              ./ \"$DIR\";
+              ./ $DIR;
             bye"
           echo "Sito caricato" >> "$GITHUB_STEP_SUMMARY"
