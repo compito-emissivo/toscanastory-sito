@@ -61,6 +61,9 @@ jobs:
           FTP_DIR: ${{ secrets.FTP_DIR }}
         run: |
           sudo apt-get install -y -qq lftp
+          # Ripulisce la cartella di destinazione da virgolette e spazi messi per sbaglio nel segreto
+          DIR=$(printf '%s' "$FTP_DIR" | tr -d '"'"'"' \r\n')
+          [ -z "$DIR" ] && DIR="/"
           # Carica solo file nuovi o cambiati. Non cancella nulla sul server
           # (il vecchio sito resta finché non lo togliamo a mano).
           lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
@@ -70,6 +73,6 @@ jobs:
               --exclude-glob .git/ --exclude-glob .github/ \
               --exclude-glob tools/ --exclude-glob foto-originali/ \
               --exclude-glob README.md --exclude-glob .gitignore --exclude-glob .htaccess \
-              ./ \"$FTP_DIR\";
+              ./ \"$DIR\";
             bye"
-          echo "Sito caricato in $FTP_DIR" >> "$GITHUB_STEP_SUMMARY"
+          echo "Sito caricato" >> "$GITHUB_STEP_SUMMARY"
