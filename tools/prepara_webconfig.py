@@ -3,7 +3,8 @@
 Uso: python3 tools/prepara_webconfig.py originale.config nuovo.config
 
 - Tiene tutto quello che c'era (es. system.web/compilation, che ad Aruba serve).
-- Toglie solo le regole di rewrite che mandano verso la vecchia cartella public/.
+- Toglie solo le regole di rewrite che mandano verso la vecchia cartella public/
+  e aggiunge il redirect 301 da /public/... alla nuova home.
 - Aggiunge i tipi di file che IIS non conosce: .webp (foto) e .woff2 (font).
 Stampa solo nomi di regole e sezioni, mai valori riservati (il repo è pubblico).
 """
@@ -30,6 +31,19 @@ if rules is not None:
             print("Regola mantenuta:", rule.get("name"))
     if len(rules) == 0:
         ws.remove(ws.find("rewrite"))
+
+# 1b. Vecchio indirizzo /public/... -> nuova home (redirect permanente 301)
+rw = ws.find("rewrite")
+if rw is None:
+    rw = ET.SubElement(ws, "rewrite")
+rules = rw.find("rules")
+if rules is None:
+    rules = ET.SubElement(rw, "rules")
+rule = ET.Element("rule", name="Vecchio sito public", stopProcessing="true")
+ET.SubElement(rule, "match", url="^public(/.*)?$", ignoreCase="true")
+ET.SubElement(rule, "action", type="Redirect", url="/", redirectType="Permanent")
+rules.insert(0, rule)
+print("Aggiunto il redirect /public/ -> /")
 
 # 2. Tipi di file moderni (remove prima di add evita doppioni)
 sc = ws.find("staticContent")
