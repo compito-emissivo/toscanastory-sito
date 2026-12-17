@@ -78,6 +78,7 @@ jobs:
           fi
           # Carica solo file nuovi o cambiati. Non cancella nulla sul server
           # (il vecchio sito resta finché non lo togliamo a mano).
+          # web.config si ricarica sempre con put (mirror a volte lo salta).
           # --no-perms: l'FTP di Aruba Windows non accetta il cambio permessi (SITE CHMOD).
           lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
             $FTP
@@ -86,5 +87,7 @@ jobs:
               --exclude-glob tools/ --exclude-glob foto-originali/ \
               --exclude-glob README.md --exclude-glob .gitignore --exclude-glob .htaccess \
               ./ $DIR;
+            put web.config -o ${DIR}web.config;
+            echo Configurazione sul server:; cls -l ${DIR}web.config*;
             bye"
           echo "Sito caricato" >> "$GITHUB_STEP_SUMMARY"
