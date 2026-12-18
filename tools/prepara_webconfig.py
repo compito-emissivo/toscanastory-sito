@@ -42,7 +42,8 @@ if rules is None:
     rules = ET.SubElement(rw, "rules")
 rule = ET.Element("rule", name="Vecchio sito public", stopProcessing="true")
 ET.SubElement(rule, "match", url="^public(-vecchio)?(/.*)?$", ignoreCase="true")
-ET.SubElement(rule, "action", type="Redirect", url="/", redirectType="Permanent")
+# verso /index.html e non "/": chi ha in memoria il vecchio rinvio "/" → "/public/" non entra in un giro infinito
+ET.SubElement(rule, "action", type="Redirect", url="/index.html", redirectType="Permanent")
 rules.insert(0, rule)
 print("Aggiunto il redirect /public/ e /public-vecchio/ -> /")
 
