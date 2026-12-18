@@ -41,10 +41,10 @@ rules = rw.find("rules")
 if rules is None:
     rules = ET.SubElement(rw, "rules")
 rule = ET.Element("rule", name="Vecchio sito public", stopProcessing="true")
-ET.SubElement(rule, "match", url="^public(/.*)?$", ignoreCase="true")
+ET.SubElement(rule, "match", url="^public(-vecchio)?(/.*)?$", ignoreCase="true")
 ET.SubElement(rule, "action", type="Redirect", url="/", redirectType="Permanent")
 rules.insert(0, rule)
-print("Aggiunto il redirect /public/ -> /")
+print("Aggiunto il redirect /public/ e /public-vecchio/ -> /")
 
 # 2. Tipi di file moderni (remove prima di add evita doppioni)
 sc = ws.find("staticContent")
