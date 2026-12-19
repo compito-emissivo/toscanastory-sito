@@ -45,3 +45,10 @@ Una foto con un nome nuovo va anche aggiunta nell'HTML: chiedilo a Claude.
 
 Cerca la frase in `index.html` (inglese) o `it/index.html` (italiano) e modificala.
 Ricordati di cambiare la stessa frase anche nell'altra lingua.
+
+## Dopo una modifica a CSS o JS
+
+Il server non dice ai browser per quanto tenere i file, quindi Safari sui telefoni
+può continuare a usare quelli vecchi. Per questo i link a `css/style.css` e
+`js/main.js` (in tutte le pagine HTML) e gli `import` in `js/main.js` hanno in fondo
+`?v=...`: a ogni modifica di CSS o JS va cambiato quel valore ovunque (es. la data).
