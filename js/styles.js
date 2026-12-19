@@ -47,10 +47,14 @@ export function initStyles() {
   };
 
   // Porta la fila sulla scheda i (animata se richiesto e consentito).
-  // "instant" e non "auto": la pagina ha scroll-behavior: smooth nel CSS.
+  // Senza animazione si imposta scrollLeft direttamente: è il modo che funziona
+  // su tutti i browser (Safari sui telefoni non accetta behavior: "instant").
   function goTo(i, animate) {
-    const smooth = animate && !reduceMotion.matches;
-    list.scrollTo({ left: leftOf(i), behavior: smooth ? 'smooth' : 'instant' });
+    if (animate && !reduceMotion.matches) {
+      list.scrollTo({ left: leftOf(i), behavior: 'smooth' });
+    } else {
+      list.scrollLeft = leftOf(i);
+    }
     markActive(i);
   }
 
@@ -71,13 +75,21 @@ export function initStyles() {
   // Prima si sistema la fila (senza animazione), poi si porta la pagina alla scheda:
   // così il browser non deve scorrere in due direzioni insieme, che è ciò che
   // prima lasciava in vista la scheda vicina.
+  // La posizione verticale si calcola a mano (niente scrollIntoView, che su
+  // Safari può muovere anche la fila) tenendo conto della barra in alto.
   function showCard(i, animate) {
     goTo(i, false);
-    cards[i].scrollIntoView({
-      block: 'start',
-      inline: 'nearest',
-      behavior: animate && !reduceMotion.matches ? 'smooth' : 'instant',
-    });
+    const root = document.documentElement;
+    const offset = parseFloat(getComputedStyle(root).scrollPaddingTop) || 0;
+    const top = window.scrollY + cards[i].getBoundingClientRect().top - offset;
+    if (animate && !reduceMotion.matches) {
+      window.scrollTo({ top, behavior: 'smooth' });
+    } else {
+      // Il CSS ha scroll-behavior: smooth: lo si spegne per un attimo
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo(0, top);
+      root.style.scrollBehavior = '';
+    }
   }
 
   document.addEventListener('click', (event) => {
@@ -104,7 +116,7 @@ export function initStyles() {
 
   // Girando il telefono la scheda visibile resta la stessa
   window.addEventListener('resize', () => {
-    if (phone.matches && active >= 0) list.scrollTo({ left: leftOf(active), behavior: 'instant' });
+    if (phone.matches && active >= 0) list.scrollLeft = leftOf(active);
   });
 
   markActive(0);
