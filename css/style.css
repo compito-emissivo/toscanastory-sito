@@ -517,19 +517,27 @@ a:hover { color: var(--red-text); }
 /* Stili di evento */
 .styles .lead { max-width: none; }
 .styles__list {
-  /* Telefono: schede che scorrono col dito, una e mezza per schermo */
+  /* Telefono: una scheda per volta, larga quanto lo schermo e centrata.
+     Ogni scheda occupa tutta la larghezza della fila e ha al suo interno
+     il margine laterale (--gutter): così le schede vicine non si vedono
+     mai ai lati e l'ultima si centra senza dipendere dal padding finale
+     della fila (che Safari gestisce in modo diverso dagli altri browser). */
   display: grid;
   grid-auto-flow: column;
-  grid-auto-columns: 62%;
-  gap: var(--space-2);
+  grid-auto-columns: 100%;
   margin: var(--space-4) calc(var(--gutter) * -1) 0;
-  padding: 0 var(--gutter) var(--space-2);
+  padding: 0;
   overflow-x: auto;
   scroll-snap-type: x mandatory;
-  scroll-padding-inline: var(--gutter);
   overscroll-behavior-x: contain;
+  scrollbar-width: none;            /* la posizione la indicano i pallini */
 }
-.style-card { scroll-snap-align: start; }
+.styles__list::-webkit-scrollbar { display: none; }
+.style-card {
+  padding-inline: var(--gutter);
+  scroll-snap-align: center;
+  scroll-snap-stop: always;         /* uno swipe veloce passa a una sola scheda */
+}
 .style-card__title {
   margin-top: var(--space-2);
   font-size: var(--fs-subhead);
@@ -540,15 +548,49 @@ a:hover { color: var(--red-text); }
 .style-card__text { margin-top: var(--space-1); font-size: var(--fs-small); }
 .styles__note { margin-top: var(--space-5); }
 
+/* Pallini sotto la fila (solo telefono, creati da js/styles.js).
+   Ogni pallino è un pulsante di 44px per il dito; il punto visibile è più piccolo. */
+.styles__dots {
+  display: flex;
+  justify-content: center;
+  margin-top: var(--space-1);
+}
+.styles__dot {
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+.styles__dot::before {
+  content: "";
+  width: 0.625rem;
+  height: 0.625rem;
+  border-radius: 50%;
+  background: var(--ink-muted);
+  opacity: 0.35;
+  transition: background-color 0.2s, opacity 0.2s, transform 0.2s;
+}
+.styles__dot[aria-current="true"]::before {
+  background: var(--red);
+  opacity: 1;
+  transform: scale(1.3);
+}
+.styles__dot:focus-visible { outline: 2px solid var(--red); outline-offset: -6px; border-radius: 50%; }
+
 @media (min-width: 40em) {
   .styles__list {
     grid-auto-flow: row;
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--space-4) var(--space-3);
     margin-inline: 0;
-    padding: 0;
     overflow: visible;
   }
+  .style-card { padding-inline: 0; }
+  .styles__dots { display: none; } /* tablet e desktop: tutte le schede visibili, niente pallini */
 }
 @media (min-width: 64em) {
   .styles__list { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: var(--space-3); }

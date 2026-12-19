@@ -3,6 +3,7 @@ import { initMenu, initCoverLogo } from './nav.js';
 import { initLangSwitch } from './lang.js';
 import { initLightbox } from './lightbox.js';
 import { initForm } from './form.js';
+import { initStyles } from './styles.js';
 
 document.documentElement.classList.add('js');
 
@@ -11,3 +12,4 @@ initCoverLogo();
 initLangSwitch();
 initLightbox();
 initForm();
+initStyles();
