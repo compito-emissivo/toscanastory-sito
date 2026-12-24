@@ -4,8 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Toscana Story · Brand events in Chianti, Tuscany</title>
-  <!-- Solo per l'anteprima su claude.ai: da togliere alla messa online -->
-  <meta name="description" content="A private estate in the hills of Chianti, hosting one brand at a time. Product launches, corporate dinners, incentive trips, workshops and shoots for 20 to 200 guests.">
+  <!-- Testo che Google mostra sotto il titolo: inizia con il nome (altrimenti, cercando il nome, Google prende una frase
+       dalla pagina), al massimo 150 caratteri, uguale a og:description -->
+  <meta name="description" content="Toscana Story is a private estate in the hills of Chianti, hosting one brand at a time. For 20 to 200 guests, 30 minutes by car from Florence.">
   <meta name="theme-color" content="#F3F3F0">
   <link rel="canonical" href="https://www.toscanastory.com/">
   <link rel="alternate" hreflang="en" href="https://www.toscanastory.com/">
@@ -14,8 +15,9 @@
 
   <!-- Anteprima dei link condivisi (WhatsApp, KakaoTalk, LinkedIn) -->
   <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Toscana Story">
   <meta property="og:title" content="Toscana Story · Brand events in Chianti, Tuscany">
-  <meta property="og:description" content="A private estate in the hills of Chianti, hosting one brand at a time. Product launches, corporate dinners, incentive trips, workshops and shoots for 20 to 200 guests.">
+  <meta property="og:description" content="Toscana Story is a private estate in the hills of Chianti, hosting one brand at a time. For 20 to 200 guests, 30 minutes by car from Florence.">
   <meta property="og:url" content="https://www.toscanastory.com/">
   <meta property="og:image" content="https://www.toscanastory.com/assets/img/cover-table-illustrated-1200.jpg">
   <meta property="og:locale" content="en_GB">
@@ -47,6 +49,15 @@
       "addressCountry": "IT"
     },
     "sameAs": ["https://www.instagram.com/toscana_story/"]
+  }
+  </script>
+  <!-- Nome del sito nei risultati di Google: senza, Google scrive "toscanastory.com". Va solo in questa home -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "WebSite",
+    "name": "Toscana Story",
+    "url": "https://www.toscanastory.com/"
   }
   </script>
 </head>
@@ -214,7 +225,8 @@
         <div class="split split--story">
           <div class="split__text">
             <p class="subhead">Rooted in Tuscany, open to the world.</p>
-            <p>Toscana Story is run by a Korean host and her Tuscan husband, on his family’s property. She studied art in Paris, met her husband in London, and worked in New York and Seoul before settling in Tuscany.</p>
+            <!-- data-nosnippet: resta sulla pagina, ma Google non la usa come descrizione nei risultati -->
+            <p><span data-nosnippet>Toscana Story is run by a Korean host and her Tuscan husband, on his family’s property. She studied art in Paris, met her husband in London, and worked in New York and Seoul before settling in Tuscany.</span></p>
             <p>Our team works in Korean, Italian and English, welcoming brands from Asia, Europe and America.</p>
             <span class="dot" aria-hidden="true"></span>
           </div>
