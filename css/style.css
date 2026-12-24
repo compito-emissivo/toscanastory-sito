@@ -226,7 +226,6 @@ a:hover { color: var(--red-text); }
   border: 1px solid var(--red);
 }
 .button:hover { background: #C00510; border-color: #C00510; color: var(--white); }
-.button--small { font-size: var(--fs-small); }
 
 /* Righe dati (venue, eventi, servizi, contatti): etichetta a sinistra, testo a destra, righe rosse */
 .rows { border-top: var(--rule); }
@@ -293,12 +292,6 @@ a:hover { color: var(--red-text); }
 .js .site-header__logo { transition: opacity 0.25s ease, visibility 0.25s; }
 .js .site-header.is-on-cover .site-header__logo { opacity: 0; visibility: hidden; }
 
-.site-header__actions {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-}
-
 .lang-switch {
   display: flex;
   gap: 0.35em;
@@ -332,7 +325,6 @@ a:hover { color: var(--red-text); }
 @media (max-width: 63.99em) {
   .site-header { flex-wrap: nowrap; }
   .js .menu-toggle { display: inline-flex; align-items: center; }
-  .site-header__actions .button { display: none; }
 
   /* Menu aperto a tutto schermo, voci grandi rosse come le etichette */
   .js .site-nav[data-open] {
@@ -354,15 +346,6 @@ a:hover { color: var(--red-text); }
   }
 }
 
-@media (min-width: 40em) and (max-width: 63.99em) {
-  .site-header__actions .button { display: inline-flex; }
-}
-
-/* "Let's talk" nel menu serve solo su telefono: da tablet in su c'è il pulsante rosso */
-@media (min-width: 40em) {
-  .site-nav__talk { display: none; }
-}
-
 @media (min-width: 64em) {
   .site-nav { display: block; }
   .site-nav__list {
@@ -370,6 +353,7 @@ a:hover { color: var(--red-text); }
     gap: clamp(1rem, 0.2rem + 1.3vw, 2rem);
     font-size: var(--fs-small);
   }
+  .lang-switch { margin-left: var(--space-2); } /* staccata dalle voci del menu */
 }
 
 /* ---------- 6. SEZIONI ---------- */
@@ -742,20 +726,12 @@ a:hover { color: var(--red-text); }
   gap: var(--space-3);
 }
 
-/* Contatti: tondi rossi come i pallini del sito, 48px per il dito */
-.contact-icons { display: flex; gap: clamp(0.5rem, 0.2rem + 1.3vw, 1rem); }
-.site-footer .contact-icon {
-  display: grid;
-  place-items: center;
-  width: 3rem;
-  height: 3rem;
-  border-radius: 50%;
-  background: var(--red);
-  color: var(--white);
-  transition: background-color 0.2s ease;
-}
-.site-footer .contact-icon:hover { background: #C00510; color: var(--white); }
-.contact-icon svg { width: 2.25rem; height: 2.25rem; }
+/* Contatti: solo il simbolo in rosso, senza fondo. Attorno resta un'area di 48px per il dito:
+   il margine negativo ne recupera il vuoto a destra, così l'ultima icona è a filo con la riga sotto */
+.contact-icons { display: flex; gap: var(--space-1); margin-right: -0.625rem; }
+.site-footer .contact-icon { display: block; color: var(--red); }
+.site-footer .contact-icon:hover { color: #C00510; }
+.contact-icon svg { display: block; width: 3rem; height: 3rem; }
 
 /* Seconda fascia, più in basso: dati societari e privacy */
 .site-footer__legal {
