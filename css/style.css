@@ -616,12 +616,6 @@ a:hover { color: var(--red-text); }
   gap: var(--space-2);
 }
 
-/* Icone chat (WhatsApp, KakaoTalk) nella sezione contatti */
-.chat-icons { display: flex; gap: var(--space-2); }
-.chat-icon { display: inline-flex; min-width: 2.75rem; min-height: 2.75rem; align-items: center; }
-.chat-icon svg { width: 2.5rem; height: 2.5rem; transition: transform 0.2s ease; }
-.chat-icon:hover svg { transform: scale(1.08); }
-
 /* ---------- Modulo contatti ---------- */
 .form {
   position: relative;
@@ -732,8 +726,42 @@ a:hover { color: var(--red-text); }
 .site-footer { color: #82827D; }
 .site-footer a { color: inherit; }
 .site-footer a:hover { color: var(--red-text); }
-.site-footer__logo { width: 5rem; height: auto; margin-bottom: var(--space-2); }
-.site-footer__links { display: flex; flex-wrap: wrap; gap: var(--space-1) var(--space-3); }
+.site-footer__logo { width: 5rem; height: auto; }
+
+/* Prima fascia: logo a sinistra, icone dei contatti a destra */
+.site-footer__main {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+/* Contatti: tondi rossi come i pallini del sito, 48px per il dito */
+.contact-icons { display: flex; gap: clamp(0.5rem, 0.2rem + 1.3vw, 1rem); }
+.site-footer .contact-icon {
+  display: grid;
+  place-items: center;
+  width: 3rem;
+  height: 3rem;
+  border-radius: 50%;
+  background: var(--red);
+  color: var(--white);
+  transition: background-color 0.2s ease;
+}
+.site-footer .contact-icon:hover { background: #C00510; color: var(--white); }
+.contact-icon svg { width: 2.25rem; height: 2.25rem; }
+
+/* Seconda fascia, più in basso: dati societari e privacy */
+.site-footer__legal {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid #D9D9D4;
+}
 
 /* ---------- Pagine semplici (privacy, conferma, 404) ---------- */
 .page {
