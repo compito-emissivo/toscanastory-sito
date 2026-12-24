@@ -13,8 +13,8 @@ const MAIL_TO   = 'ciao@toscanastory.com';
 const MAIL_FROM = 'ciao@toscanastory.com';   // su Aruba il mittente deve essere una casella del dominio
 const MIN_SECONDS = 3;                        // invii più rapidi di così sono quasi sempre bot
 const PAGES = [
-    'en' => ['thanks' => '/thanks/', 'back' => '/#contact'],
-    'it' => ['thanks' => '/it/grazie/', 'back' => '/it/#contact'],
+    'en' => ['thanks' => '/thanks/', 'back' => '/#lets-talk'],
+    'it' => ['thanks' => '/it/grazie/', 'back' => '/it/#lets-talk'],
 ];
 
 // ---------- Solo richieste POST ----------
