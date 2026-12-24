@@ -24,9 +24,11 @@ export function initMenu() {
     setOpen(toggle.getAttribute('aria-expanded') !== 'true');
   });
 
-  // Un link porta alla sezione: il menu si chiude
-  menu.addEventListener('click', (event) => {
-    if (event.target.closest('a')) setOpen(false);
+  // Un link porta alla sezione: il menu si chiude. Vale per tutta la barra, perché
+  // il pulsante rosso "Let's talk" (tablet) e il logo stanno fuori dal menu.
+  const header = menu.closest('[data-header]') || menu;
+  header.addEventListener('click', (event) => {
+    if (event.target.closest('a') && menu.hasAttribute('data-open')) setOpen(false);
   });
 
   // Esc chiude e riporta il focus sul pulsante
