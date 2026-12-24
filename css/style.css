@@ -768,6 +768,40 @@ a:hover { color: var(--red-text); }
   border-top: 1px solid #D9D9D4;
 }
 
+/* Telefono in verticale: la foto del modulo e le icone dei contatti stanno in una sola schermata.
+   Toccando "Contacts" si arriva all'inizio della foto, con le icone subito sotto.
+   La foto è intera (3:4) finché lo schermo lo permette; su quelli più bassi si accorcia
+   quanto basta per lasciare in vista le icone, tenendo sempre dentro tavola e sedie. */
+@media (max-width: 47.99em) and (orientation: portrait) {
+  :root {
+    --screen-h: calc(100vh - 5rem); /* browser vecchi: 100vh conta anche le barre del browser */
+    --contacts-row: 3.9rem;         /* altezza della riga logo + icone nel footer */
+    --contact-photo-h: clamp(
+      50vw,
+      var(--screen-h) - var(--header-h) - var(--contacts-row) - 2 * var(--space-2) - 2 * var(--space-3) - 1px,
+      (100vw - 2 * var(--gutter)) * 4 / 3
+    );
+  }
+  .contact .photo picture { aspect-ratio: auto; height: var(--contact-photo-h); }
+  .contact .photo img { object-position: 50% 82%; }
+  #contacts {
+    margin-top: var(--space-3);
+    padding-top: var(--space-3);
+    scroll-margin-top: calc(var(--contact-photo-h) + var(--space-3));
+  }
+}
+/* Telefoni stretti (o con lo zoom dello schermo): logo più piccolo, così le icone restano sulla stessa riga */
+@media (max-width: 22.49em) {
+  #contacts .site-footer__main { gap: var(--space-1); }
+  #contacts .site-footer__logo { width: 3rem; }
+}
+/* svh = altezza visibile con le barre del browser aperte */
+@supports (height: 100svh) {
+  @media (max-width: 47.99em) and (orientation: portrait) {
+    :root { --screen-h: 100svh; }
+  }
+}
+
 /* ---------- Pagine semplici (privacy, conferma, 404) ---------- */
 .page {
   max-width: 48rem;
