@@ -1,5 +1,5 @@
 /* Selettore lingua: passando all'altra lingua si resta nella stessa sezione.
-   Gli id delle sezioni sono uguali in tutte le lingue (#event-styles, #contact...). */
+   Gli id delle sezioni sono uguali in tutte le lingue (#event-styles, #lets-talk...). */
 
 export function initLangSwitch() {
   const links = document.querySelectorAll('[data-lang-link]');

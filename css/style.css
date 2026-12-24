@@ -177,6 +177,7 @@ a:hover { color: var(--red-text); }
     top: calc(var(--header-h) + var(--space-3));
     margin: 0;
     writing-mode: vertical-rl;
+    text-orientation: sideways; /* anche l'apostrofo di "let’s talk" ruota con le lettere */
     transform: rotate(180deg); /* si legge dal basso verso l'alto, come nel PDF */
     white-space: nowrap;
   }
@@ -357,9 +358,13 @@ a:hover { color: var(--red-text); }
   .site-header__actions .button { display: inline-flex; }
 }
 
+/* "Let's talk" nel menu serve solo su telefono: da tablet in su c'è il pulsante rosso */
+@media (min-width: 40em) {
+  .site-nav__talk { display: none; }
+}
+
 @media (min-width: 64em) {
   .site-nav { display: block; }
-  .site-nav__list li:last-child { display: none; } /* Contatti: su desktop c'è il pulsante rosso */
   .site-nav__list {
     display: flex;
     gap: clamp(1rem, 0.2rem + 1.3vw, 2rem);
