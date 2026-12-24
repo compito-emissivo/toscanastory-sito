@@ -46,6 +46,16 @@ Una foto con un nome nuovo va anche aggiunta nell'HTML: chiedilo a Claude.
 Cerca la frase in `index.html` (inglese) o `it/index.html` (italiano) e modificala.
 Ricordati di cambiare la stessa frase anche nell'altra lingua.
 
+## Come si cambia la descrizione su Google
+
+È la riga `<meta name="description">` in cima a `index.html` (inglese) e `it/index.html` (italiano).
+La stessa frase va in `og:description`, che si vede quando si manda il link su WhatsApp.
+
+- Inizia con "Toscana Story" e resta entro 150 caratteri: così Google la usa, intera, quando si cerca il nome.
+- Una frase della pagina che non deve finire nella descrizione va chiusa in `<span data-nosnippet>…</span>`
+  (oggi la presentazione in "our story" / "la nostra storia"). Sul sito si vede come prima.
+- Google aggiorna i risultati quando ripassa dal sito: da qualche giorno a qualche settimana.
+
 ## Dopo una modifica a CSS o JS
 
 Il server non dice ai browser per quanto tenere i file, quindi Safari sui telefoni
