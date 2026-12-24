@@ -25,7 +25,7 @@ export function initMenu() {
   });
 
   // Un link porta alla sezione: il menu si chiude. Vale per tutta la barra, perché
-  // il pulsante rosso "Let's talk" (tablet) e il logo stanno fuori dal menu.
+  // anche il logo, che sta fuori dal menu, riporta in un punto della pagina.
   const header = menu.closest('[data-header]') || menu;
   header.addEventListener('click', (event) => {
     if (event.target.closest('a') && menu.hasAttribute('data-open')) setOpen(false);
