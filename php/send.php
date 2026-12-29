@@ -73,9 +73,9 @@ $msg = [
     'en' => ['name' => 'Please enter your name.', 'company' => 'Please enter your company or brand.',
              'email' => 'Please enter a valid email address.', 'privacy' => 'Please accept the privacy notice.',
              'send' => 'The message could not be sent. Please write to ciao@toscanastory.com.'],
-    'it' => ['name' => 'Inserisci nome e cognome.', 'company' => 'Inserisci l’azienda o il brand.',
-             'email' => 'Inserisci un indirizzo email valido.', 'privacy' => 'Accetta l’informativa privacy.',
-             'send' => 'Non è stato possibile inviare il messaggio. Scrivi a ciao@toscanastory.com.'],
+    'it' => ['name' => 'Inserite nome e cognome.', 'company' => 'Inserite l’azienda o il brand.',
+             'email' => 'Inserite un indirizzo email valido.', 'privacy' => 'Accettate l’informativa privacy.',
+             'send' => 'Non è stato possibile inviare il messaggio. Scrivete a ciao@toscanastory.com.'],
 ][$lang];
 
 if ($data['name'] === '')    { $errors[] = $msg['name']; }

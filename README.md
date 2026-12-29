@@ -11,7 +11,7 @@ Inglese in `/`, italiano in `/it/`.
 | `privacy/`, `it/privacy/` | Informativa privacy e cookie |
 | `thanks/`, `it/grazie/` | Conferma dopo l'invio del modulo |
 | `css/style.css` | Tutto lo stile; i colori sono variabili in cima al file |
-| `js/` | Menu, selettore lingua, foto a schermo intero, modulo |
+| `js/` | Menu, selettore lingua, foto a schermo intero, modulo (controllo dei campi, tendina e calendario) |
 | `php/send.php` | Riceve il modulo e invia l'email a ciao@toscanastory.com |
 | `assets/` | Logo, font, icone, foto per il web |
 | `foto-originali/` | Foto originali (non vanno online) |
@@ -45,6 +45,15 @@ Una foto con un nome nuovo va anche aggiunta nell'HTML: chiedilo a Claude.
 
 Cerca la frase in `index.html` (inglese) o `it/index.html` (italiano) e modificala.
 Ricordati di cambiare la stessa frase anche nell'altra lingua.
+
+## Come si cambia il modulo
+
+Il modulo è in fondo a `index.html` (inglese) e `it/index.html` (italiano):
+
+- le voci di "Tipo di evento" sono le `<option>` del `<select>`, divise nei due gruppi dell'indice (`<optgroup>`);
+- i messaggi di errore sotto i campi sono negli attributi `data-error` (gli stessi testi sono anche in `php/send.php`);
+- la tendina e il calendario con lo stile del sito li disegna `js/pickers.js` partendo da quei campi, solo su computer:
+  su telefono e tablet si aprono quelli del dispositivo.
 
 ## Come si cambia la descrizione su Google
 
