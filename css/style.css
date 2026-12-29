@@ -426,7 +426,7 @@ a:hover { color: var(--red-text); }
 .split--getting  { --cols: minmax(0, 7fr) minmax(0, 4fr); }
 .split--contact  { --cols: minmax(0, 7fr) minmax(0, 4fr); }
 
-/* Due foto sfalsate (La tenuta, Servizi) */
+/* Due foto sfalsate (Chi siamo, Servizi) */
 .duo {
   position: relative;
   display: grid;
