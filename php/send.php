@@ -71,10 +71,10 @@ if (preg_match('/^(\d{4})-(\d{2})-(\d{2})$/', $data['date'], $m)) {
 $errors = [];
 $msg = [
     'en' => ['name' => 'Please enter your name.', 'company' => 'Please enter your company or brand.',
-             'email' => 'Please enter a valid email address.', 'privacy' => 'Please accept the privacy notice.',
+             'email' => 'Please enter a valid email address.', 'privacy' => 'Please confirm that you have read the privacy notice.',
              'send' => 'The message could not be sent. Please write to ciao@toscanastory.com.'],
     'it' => ['name' => 'Inserite nome e cognome.', 'company' => 'Inserite l’azienda o il brand.',
-             'email' => 'Inserite un indirizzo email valido.', 'privacy' => 'Accettate l’informativa privacy.',
+             'email' => 'Inserite un indirizzo email valido.', 'privacy' => 'Confermate di aver letto l’informativa privacy.',
              'send' => 'Non è stato possibile inviare il messaggio. Scrivete a ciao@toscanastory.com.'],
 ][$lang];
 
@@ -93,7 +93,7 @@ if (!$errors) {
         $value = $data[$key] !== '' ? $data[$key] : '—';
         $body .= $key === 'message' ? "\n$label:\n$value\n" : "$label: $value\n";
     }
-    $body .= "\nConsenso privacy: sì · " . date('d/m/Y H:i') . "\n";
+    $body .= "\nInformativa privacy letta: sì · " . date('d/m/Y H:i') . "\n";
 
     $subject = '=?UTF-8?B?' . base64_encode('Richiesta evento · ' . $data['company']) . '?=';
     $headers = implode("\r\n", [

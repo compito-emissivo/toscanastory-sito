@@ -55,6 +55,20 @@ Il modulo è in fondo a `index.html` (inglese) e `it/index.html` (italiano):
 - la tendina e il calendario con lo stile del sito li disegna `js/pickers.js` partendo da quei campi, solo su computer:
   su telefono e tablet si aprono quelli del dispositivo.
 
+## Privacy e cookie
+
+I testi sono in `privacy/index.html` (inglese) e `it/privacy/index.html` (italiano) e dicono la stessa cosa:
+a ogni modifica si aggiornano tutti e due, con la data in cima. Il nome del titolare è anche in fondo a tutte le pagine.
+
+Il banner dei cookie non c'è perché il sito non usa cookie e non contatta servizi esterni, e l'informativa lo dice.
+Quindi **prima** di aggiungere qualcosa che arriva da un altro sito (statistiche, mappe, video, pixel, font, chat):
+
+1. si aggiornano le due informative (cosa si aggiunge, chi riceve i dati, per quanto tempo);
+2. se quel servizio usa cookie non tecnici, ci vuole il banner con il consenso, e il servizio parte solo dopo il sì.
+
+Nel modulo la casella dice solo "ho letto l'informativa": per rispondere a una richiesta il consenso non serve.
+Per mandare newsletter o pubblicità invece servirebbe un consenso a parte, facoltativo.
+
 ## Come si cambia la descrizione su Google
 
 È la riga `<meta name="description">` in cima a `index.html` (inglese) e `it/index.html` (italiano).
