@@ -16,7 +16,7 @@ Inglese in `/`, italiano in `/it/`.
 | `php/` (gli altri file) | Contatore delle visite e pagina riservata |
 | `assets/` | Logo, font, icone, foto per il web |
 | `foto-originali/` | Foto originali (non vanno online) |
-| `tools/` | Script per ottimizzare le foto (non va online) |
+| `tools/` | Script per ottimizzare le foto e per la configurazione del server (non vanno online) |
 
 ## Come si pubblica
 
@@ -31,8 +31,24 @@ Non vanno mai scritti nei file né in chat.
 ## Dove sta il sito
 
 Il sito va nella **radice del dominio** (www.toscanastory.com), non più in `/public/`.
-L'hosting è **Aruba Hosting Windows** (IIS, PHP 8.2): la configurazione del server è in `web.config`, che porta chi apre i vecchi indirizzi `/public/...` alla nuova home. Il file `.htaccess` resta solo come riferimento per un eventuale hosting Linux e non viene caricato.
+L'hosting è **Aruba Hosting Windows** (IIS, PHP 8.2).
 Dopo la prima pubblicazione la vecchia cartella `public/` va rinominata (es. `public_backup_2026-12`), non cancellata.
+
+## Configurazione del server
+
+La configurazione è il file `web.config` che sta su Aruba. Non si modifica a mano: la prepara `tools/prepara_webconfig.py`
+partendo dall'originale di Aruba (`web.config.vecchio-sito`, sul server). Fa tre cose:
+
+- porta chi apre i vecchi indirizzi `/public/...` alla nuova home;
+- fa riconoscere al server le foto `.webp` e i font `.woff2`;
+- per gli indirizzi che non esistono mostra `404.html` e risponde con il codice 404, così Google li toglie dai risultati.
+
+Un `web.config` sbagliato blocca tutto il sito. Per questo `tools/pubblica_webconfig.sh` lo carica solo quando cambia,
+poi apre alcune pagine: se una non risponde come deve, rimette da solo quello di prima e la pubblicazione risulta fallita.
+Il file precedente resta sul server come `web.config.precedente`: per tornare indietro a mano, in FileZilla si toglie
+`web.config` e si rinomina quello.
+
+I file `web.config` e `.htaccess` di questo repository sono solo un riferimento e non vengono caricati.
 
 ## Come si cambia una foto
 
