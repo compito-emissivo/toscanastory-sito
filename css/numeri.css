@@ -8,6 +8,9 @@
 .display,
 .period__title { letter-spacing: -0.02em; }
 
+/* È una pagina da consultare: i numeri stanno subito sotto la barra, senza l'aria delle sezioni del sito */
+main.section { padding-top: var(--space-4); }
+
 /* ---------- Password ---------- */
 .numbers-login { max-width: 32rem; margin-top: var(--space-4); }
 .numbers-login .button { margin-top: var(--space-3); }
