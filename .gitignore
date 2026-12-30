@@ -6,3 +6,6 @@ Thumbs.db
 # Dati riservati: non vanno mai nel repository
 .env
 *.env
+
+# Totali delle visite e password della pagina riservata: stanno solo sul server
+App_Data/

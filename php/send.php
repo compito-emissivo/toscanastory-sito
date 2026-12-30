@@ -38,6 +38,19 @@ function one_line(string $value): string
     return trim(str_replace(["\r", "\n"], ' ', $value));
 }
 
+/** Aggiunge 1 alle richieste nella pagina dei numeri. La richiesta è già partita: un problema qui non deve fermare nulla. */
+function count_request(): void
+{
+    try {
+        @include_once __DIR__ . '/access.php';
+        if (!Access::isIn()) {
+            Counter::add(['contact' => 'form']);
+        }
+    } catch (Throwable) {
+        // pazienza: si perde un numero, non la richiesta
+    }
+}
+
 $lang  = field('lang', 2) === 'it' ? 'it' : 'en';
 $pages = PAGES[$lang];
 
@@ -104,8 +117,11 @@ if (!$errors) {
         'Content-Transfer-Encoding: 8bit',
     ]);
 
+    // A capo del sistema in tutto il testo: su Windows la posta vuole \r\n, e alcuni server rifiutano il solo \n
+    $body = preg_replace('~\r\n?|\n~', PHP_EOL, $body);
     // Su Windows il quinto parametro (-f) è ignorato: il mittente lo dà l'intestazione From
     if (mail(MAIL_TO, $subject, $body, $headers, '-f' . MAIL_FROM)) {
+        count_request();
         header('Location: ' . $pages['thanks'], true, 303);
         exit;
     }

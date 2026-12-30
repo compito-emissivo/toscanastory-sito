@@ -1,6 +1,6 @@
 # Toscana Story · sito Brand Events
 
-Sito di www.toscanastory.com in HTML, CSS e JavaScript puri, più un file PHP per il modulo contatti.
+Sito di www.toscanastory.com in HTML, CSS e JavaScript puri, più pochi file PHP per il modulo contatti e per contare le visite.
 Inglese in `/`, italiano in `/it/`.
 
 ## Cartelle
@@ -10,9 +10,11 @@ Inglese in `/`, italiano in `/it/`.
 | `index.html`, `it/` | Pagine principali (EN, IT) |
 | `privacy/`, `it/privacy/` | Informativa privacy e cookie |
 | `thanks/`, `it/grazie/` | Conferma dopo l'invio del modulo |
-| `css/style.css` | Tutto lo stile; i colori sono variabili in cima al file |
-| `js/` | Menu, selettore lingua, foto a schermo intero, modulo (controllo dei campi, tendina e calendario) |
+| `numeri/` | Indirizzo della pagina riservata con le visite del sito |
+| `css/style.css` | Tutto lo stile; i colori sono variabili in cima al file (`css/numeri.css` è solo per la pagina riservata) |
+| `js/` | Menu, selettore lingua, foto a schermo intero, modulo (controllo dei campi, tendina e calendario), contatore delle visite |
 | `php/send.php` | Riceve il modulo e invia l'email a ciao@toscanastory.com |
+| `php/` (gli altri file) | Contatore delle visite e pagina riservata |
 | `assets/` | Logo, font, icone, foto per il web |
 | `foto-originali/` | Foto originali (non vanno online) |
 | `tools/` | Script per ottimizzare le foto (non va online) |
@@ -60,14 +62,31 @@ Il modulo è in fondo a `index.html` (inglese) e `it/index.html` (italiano):
 I testi sono in `privacy/index.html` (inglese) e `it/privacy/index.html` (italiano) e dicono la stessa cosa:
 a ogni modifica si aggiornano tutti e due, con la data in cima. Il nome del titolare è anche in fondo a tutte le pagine.
 
-Il banner dei cookie non c'è perché il sito non usa cookie e non contatta servizi esterni, e l'informativa lo dice.
-Quindi **prima** di aggiungere qualcosa che arriva da un altro sito (statistiche, mappe, video, pixel, font, chat):
+Il banner dei cookie non c'è perché chi visita il sito non riceve cookie e non viene contattato nessun servizio esterno, e l'informativa lo dice.
+Anche le visite le conta il sito da solo (vedi "Numeri del sito"): l'unico cookie è quello di chi entra nella pagina riservata.
+Quindi **prima** di aggiungere qualcosa che arriva da un altro sito (altre statistiche, mappe, video, pixel, font, chat):
 
 1. si aggiornano le due informative (cosa si aggiunge, chi riceve i dati, per quanto tempo);
 2. se quel servizio usa cookie non tecnici, ci vuole il banner con il consenso, e il servizio parte solo dopo il sì.
 
 Nel modulo la casella dice solo "ho letto l'informativa": per rispondere a una richiesta il consenso non serve.
 Per mandare newsletter o pubblicità invece servirebbe un consenso a parte, facoltativo.
+
+## Numeri del sito
+
+Le visite si leggono su **www.toscanastory.com/numeri/**, con una password sola per tutti.
+La prima volta, o se ci si dimentica la password, "Manda il link" spedisce a ciao@toscanastory.com il link per sceglierla.
+Quando la si cambia, chi era entrato con quella vecchia esce.
+
+- **Come conta.** `js/visite.js`, presente in ogni pagina, avvisa `php/visite.php`, che aggiunge 1 ai totali in `php/counter.php`.
+  Cosa vale come visita, quali robot si scartano e quali siti si riconoscono è scritto nei commenti di quei file.
+- **Dove sono i dati.** Sul server, nella cartella `App_Data` (dal browser non si apre): un file al mese, `visite-AAAA-MM.json`.
+  Chi pubblica il sito non li tocca e su GitHub non ci sono: per averne una copia si scaricano via FTP.
+  In `visite-accesso.json` c'è l'impronta della password: se si cancella, basta sceglierne una nuova.
+- **Solo totali.** Non si aggiungono mai indirizzi IP, orari, nomi o codici: è quello che permette di non avere il banner.
+  Per contare qualcosa in più si aggiornano prima le due informative.
+- **Se il sito cresce.** Una pagina nuova ha bisogno della riga `<script type="module" src="…/js/visite.js?v=…">`.
+  Un contatto nuovo si aggiunge in `js/visite.js`, `php/visite.php` e `php/numeri.php`, una lingua in `php/visite.php` e `php/numeri.php` (il coreano c'è già).
 
 ## Come si cambia la descrizione su Google
 
@@ -82,6 +101,6 @@ La stessa frase va in `og:description`, che si vede quando si manda il link su W
 ## Dopo una modifica a CSS o JS
 
 Il server non dice ai browser per quanto tenere i file, quindi Safari sui telefoni
-può continuare a usare quelli vecchi. Per questo i link a `css/style.css` e
-`js/main.js` (in tutte le pagine HTML) e gli `import` in `js/main.js` hanno in fondo
+può continuare a usare quelli vecchi. Per questo i link ai file CSS e JS (in tutte le pagine HTML
+e in `php/numeri.php`) e gli `import` in `js/main.js` hanno in fondo
 `?v=...`: a ogni modifica di CSS o JS va cambiato quel valore ovunque (es. la data).
