@@ -611,9 +611,11 @@
                 </div>
 
                 <div class="form__end">
+                  <!-- Conferma di lettura, non consenso: per rispondere a una richiesta il consenso non serve (art. 6, par. 1, lett. b e f GDPR).
+                       L'informativa si apre in un'altra scheda, così quello che è già scritto nel modulo non si perde. -->
                   <div class="check">
-                    <input id="f-privacy" name="privacy" type="checkbox" value="yes" required data-error="Please accept the privacy notice.">
-                    <label for="f-privacy">I have read the <a href="privacy/">privacy notice</a> and agree to my data being used to answer this request. <span class="req" aria-hidden="true">*</span></label>
+                    <input id="f-privacy" name="privacy" type="checkbox" value="yes" required data-error="Please confirm that you have read the privacy notice.">
+                    <label for="f-privacy">I have read the <a href="privacy/" target="_blank" rel="noopener">privacy notice<span class="visually-hidden"> (opens in a new tab)</span></a>. <span class="req" aria-hidden="true">*</span></label>
                   </div>
                   <button class="button form__send" type="submit">Send request</button>
                   <p class="form__status" role="status" data-form-status hidden>This preview does not send messages: the form works once the site is on the server.</p>

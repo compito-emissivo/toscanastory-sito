@@ -602,9 +602,11 @@
                 </div>
 
                 <div class="form__end">
+                  <!-- Conferma di lettura, non consenso: per rispondere a una richiesta il consenso non serve (art. 6, par. 1, lett. b e f GDPR).
+                       L'informativa si apre in un'altra scheda, così quello che è già scritto nel modulo non si perde. -->
                   <div class="check">
-                    <input id="f-privacy" name="privacy" type="checkbox" value="yes" required data-error="Accettate l’informativa privacy.">
-                    <label for="f-privacy">Ho letto l’<a href="privacy/">informativa privacy</a> e acconsento all’uso dei miei dati per rispondere a questa richiesta. <span class="req" aria-hidden="true">*</span></label>
+                    <input id="f-privacy" name="privacy" type="checkbox" value="yes" required data-error="Confermate di aver letto l’informativa privacy.">
+                    <label for="f-privacy">Ho letto l’<a href="privacy/" target="_blank" rel="noopener">informativa privacy<span class="visually-hidden"> (si apre in una nuova scheda)</span></a>. <span class="req" aria-hidden="true">*</span></label>
                   </div>
                   <button class="button form__send" type="submit">Invia la richiesta</button>
                   <p class="form__status" role="status" data-form-status hidden>Questa anteprima non invia messaggi: il modulo funziona quando il sito è sul server.</p>
