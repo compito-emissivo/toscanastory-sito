@@ -221,11 +221,14 @@ a:hover { color: var(--red-text); }
   padding: 0.5rem 1.25rem;
   background: var(--red);
   color: var(--white);
+  font: inherit; /* i <button> non prendono da soli il carattere del sito: il browser metteva Arial */
   font-weight: 650;
   text-decoration: none;
   border: 1px solid var(--red);
+  border-radius: 0;
 }
 .button:hover { background: #C00510; border-color: #C00510; color: var(--white); }
+.button:disabled { opacity: 0.6; cursor: progress; } /* modulo in partenza */
 
 /* Righe dati (venue, eventi, servizi, contatti): etichetta a sinistra, testo a destra, righe rosse */
 .rows { border-top: var(--rule); }
@@ -423,7 +426,7 @@ a:hover { color: var(--red-text); }
 .split--getting  { --cols: minmax(0, 7fr) minmax(0, 4fr); }
 .split--contact  { --cols: minmax(0, 7fr) minmax(0, 4fr); }
 
-/* Due foto sfalsate (La tenuta, Servizi) */
+/* Due foto sfalsate (Chi siamo, Servizi) */
 .duo {
   position: relative;
   display: grid;
@@ -605,41 +608,329 @@ a:hover { color: var(--red-text); }
   gap: var(--space-2);
 }
 
-/* ---------- Modulo contatti ---------- */
-.form {
-  position: relative;
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  gap: var(--space-3);
-  margin-top: var(--space-6);
+/* ---------- Modulo contatti ----------
+   È una tabella da compilare, con lo stesso disegno di .rows: etichetta a sinistra, risposta a destra,
+   righe rosse. Sul telefono l'etichetta sta sopra la risposta, che così è larga quanto lo schermo. */
+.form { position: relative; margin-top: var(--space-5); }
+.form__head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-1) var(--space-3);
+  margin-bottom: var(--space-3);
 }
-.form > * { grid-column: 1 / -1; }
-@media (min-width: 40em) { .form > .field--half { grid-column: auto; } }
+.form__legend { font-size: var(--fs-small); color: var(--ink-muted); }
+.req { color: var(--red-text); }
+.opt { font-weight: 400; color: var(--ink-muted); white-space: nowrap; }
 
-.form__title { font-size: var(--fs-subhead); font-weight: 650; letter-spacing: -0.015em; }
-.field label { display: block; margin-bottom: 0.25rem; font-size: var(--fs-small); font-weight: 650; }
-.field input:not([type="checkbox"]),
+.form__rows { --pad: 0.75rem; border-top: var(--rule); }
+.field { border-bottom: var(--rule); }
+.field > label {
+  display: block;
+  padding-top: var(--pad);
+  font-size: var(--fs-small);
+  font-weight: 650;
+  line-height: 1.4;
+}
+.field__body { position: relative; min-width: 0; }
+
+/* Campi senza riquadro né fondo: si scrive direttamente nella riga, con il carattere del testo del sito.
+   Il carattere non scende sotto i 17px: su iPhone niente zoom automatico. */
+.field input,
 .field select,
-.field textarea {
+.field textarea,
+.picker__face {
   display: block;
   width: 100%;
   min-height: 2.75rem;
-  padding: 0.55rem 0;
+  margin: 0;
+  padding: 0.375rem 0 var(--pad);
   border: 0;
-  border-bottom: var(--rule);
   border-radius: 0;
-  background: transparent;
+  background: none;
   color: var(--ink);
-  font: 400 1rem / 1.4 var(--font); /* 16px: su iPhone niente zoom automatico */
+  font: 400 var(--fs-body) / 1.4 var(--font);
+  letter-spacing: inherit;
 }
-.field textarea { padding: 0.6rem; border: var(--rule); resize: vertical; }
-.field--check { display: flex; gap: 0.75rem; align-items: flex-start; }
-.field--check input { flex: none; width: 1.25rem; height: 1.25rem; margin-top: 0.15rem; accent-color: var(--red); }
-.field--check label { font-weight: 400; }
-.hint { margin-top: 0.25rem; font-size: var(--fs-small); color: var(--ink-muted); }
-.req { color: var(--red-text); }
-.opt { font-weight: 400; color: var(--ink-muted); }
-.form .button { justify-self: start; }
+.field textarea { resize: vertical; }
+/* Dove il browser lo sa fare, il messaggio si allunga da solo mentre si scrive */
+@supports (field-sizing: content) {
+  .field textarea { field-sizing: content; min-height: calc(4lh + 0.375rem + var(--pad)); resize: none; }
+}
+/* Numero di ospiti: via le freccine del browser */
+.field input[type="number"] { appearance: textfield; -moz-appearance: textfield; }
+.field input::-webkit-inner-spin-button,
+.field input::-webkit-outer-spin-button { appearance: none; -webkit-appearance: none; margin: 0; }
+/* Dati completati dal browser: niente fondo azzurro */
+.field input:-webkit-autofill,
+.field input:-webkit-autofill:focus {
+  -webkit-text-fill-color: var(--ink);
+  box-shadow: inset 0 0 0 100px var(--bg);
+}
+
+/* Riga in cui si sta scrivendo: la linea rossa sotto diventa più spessa */
+.field:focus-within { box-shadow: 0 2px 0 var(--red); }
+.field input:focus-visible,
+.field select:focus-visible,
+.field textarea:focus-visible,
+.picker__face:focus-visible { outline: 2px solid transparent; } /* si vede solo con il contrasto elevato di Windows */
+
+.hint { padding-bottom: var(--pad); font-size: var(--fs-small); line-height: 1.4; color: var(--ink-muted); text-wrap: balance; }
+.field__body > * + .hint { margin-top: -0.5rem; }
+
+/* Errore: scritto in chiaro sotto il campo, con il pallino rosso del sito */
+.field__error {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5em;
+  padding-bottom: var(--pad);
+  font-size: var(--fs-small);
+  font-weight: 650;
+  line-height: 1.4;
+  color: var(--red-text);
+}
+.field__error::before {
+  content: "";
+  flex: none;
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--red);
+}
+.field__error:empty { display: none; }
+
+/* Da tablet in su: etichetta a sinistra, risposta a destra.
+   La colonna delle etichette è larga quanto la più lunga (al massimo un terzo) e vale per tutte le righe. */
+@media (min-width: 40em) {
+  .form__rows { display: grid; grid-template-columns: fit-content(34%) minmax(0, 1fr); column-gap: 1.25rem; }
+  .field {
+    grid-column: 1 / -1;
+    display: grid;
+    grid-template-columns: 34% minmax(0, 1fr); /* per i browser senza subgrid */
+    grid-template-columns: subgrid;
+    column-gap: 1.25rem;
+  }
+  /* L'etichetta è più piccola della risposta: questo le mette sulla stessa linea di scrittura */
+  .field > label { padding-top: calc(var(--pad) + 1.064 * (var(--fs-body) - var(--fs-small))); padding-bottom: var(--pad); }
+  .field input,
+  .field select,
+  .field textarea,
+  .picker__face { padding-top: var(--pad); }
+  .field__body--inline { display: flex; align-items: baseline; gap: var(--space-2); flex-wrap: wrap; }
+  .field__body--inline input { flex: 1; width: 4em; }
+  .field__body--inline > * + .hint { margin-top: 0; }
+  .field__body--inline .field__error { flex-basis: 100%; }
+}
+
+/* ---- Tendina e calendario (js/pickers.js) ---- */
+.picker { position: relative; }
+.picker__face {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-2);
+  text-align: left;
+  cursor: pointer;
+}
+.picker__face.is-empty .picker__value { color: var(--ink-muted); }
+.picker__face svg { flex: none; width: 1rem; height: 1rem; color: var(--red); transition: transform 0.25s ease; }
+.picker__face:hover .picker__value { color: var(--red-text); }
+.is-open .picker__face svg { transform: rotate(180deg); }
+
+/* Computer: il campo vero è nascosto. Telefono: è trasparente sopra la faccia e riceve il tocco */
+[data-pickers="custom"] [data-picker] { display: none; }
+[data-pickers="native"] [data-picker] {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  height: 100%;
+  min-height: 0;
+  opacity: 0;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+/* Il pannello si apre dentro la riga, spingendo in basso il resto del modulo.
+   Se la tabella è stretta occupa anche lo spazio sotto l'etichetta. */
+.form { container: modulo / inline-size; }
+.panel {
+  grid-column: 1 / -1;
+  display: grid;
+  grid-template-rows: 0fr;
+  visibility: hidden;
+  transition: grid-template-rows 0.25s ease, visibility 0s 0.25s;
+}
+/* Aprendo, il pannello è visibile da subito: la tastiera può entrare nel calendario mentre si allarga */
+.is-open .panel { grid-template-rows: 1fr; visibility: visible; transition-delay: 0s; }
+@container modulo (min-width: 38rem) { .panel { grid-column: 2; } }
+.panel__inner {
+  min-height: 0;
+  overflow: hidden;
+  /* il margine negativo lascia posto ai pallini e ai bordi del focus, che altrimenti sarebbero tagliati */
+  margin-inline: -1rem;
+  padding-inline: 1rem;
+}
+
+/* Tendina: gli stessi due gruppi dell'indice, uno accanto all'altro */
+.panel { container-type: inline-size; }
+.list { display: grid; }
+.list__group + .list__group { margin-top: 0.875rem; }
+@container modulo (min-width: 28rem) {
+  .list {
+    grid-template-columns: auto auto;
+    justify-content: start;
+    column-gap: 1.25em;
+    font-size: min(var(--fs-body), 4.35cqi); /* sui portatili un filo più piccolo: così nessuna voce va a capo */
+  }
+  .list__group + .list__group { margin-top: 0; }
+}
+.list__title {
+  padding-bottom: 0.25rem;
+  color: var(--red-text);
+  font-size: var(--fs-small);
+  font-weight: 700;
+  letter-spacing: 0.02em;
+  text-transform: uppercase;
+}
+.list__item { position: relative; padding-block: 0.35rem; line-height: 1.3; cursor: pointer; }
+.list__item.is-active { color: var(--red-text); }
+.list > .list__item { margin-block: 0.5rem 1rem; }
+/* Voce scelta: pallino rosso */
+.list__item[aria-selected="true"]::before {
+  content: "";
+  position: absolute;
+  top: calc(0.35rem + 0.65em - 0.25rem);
+  left: -0.9rem;
+  width: 0.5rem;
+  height: 0.5rem;
+  border-radius: 50%;
+  background: var(--red);
+}
+
+/* Calendario, largo quanto la risposta: a sinistra il mese e i giorni, a destra le frecce e i mesi dell'anno.
+   Il mese è scritto come le etichette del sito, il giorno scelto è un pallino rosso. */
+.cal {
+  --day: 2.5rem;
+  --out: 0.75rem; /* i numeri sono centrati nelle caselle: sporgendo un po' finiscono a filo con i testi sopra */
+  display: grid;
+  grid-template-columns: minmax(0, 7fr) minmax(0, 2fr); /* 7 giorni e 2 colonne di mesi: caselle tutte uguali */
+  column-gap: 2rem;
+}
+.cal::after { content: ""; grid-column: 1 / -1; height: var(--pad); } /* spazio in fondo (con padding il pannello chiuso non arriverebbe a zero) */
+.cal button { padding: 0; border: 0; background: none; color: inherit; font: inherit; cursor: pointer; }
+.cal__title {
+  align-self: center;
+  padding-top: 0.25rem;
+  color: var(--red);
+  font-size: var(--fs-lead);
+  font-weight: 850;
+  line-height: 1.1;
+  letter-spacing: -0.045em;
+  text-transform: lowercase;
+  white-space: nowrap;
+}
+.cal__arrows { display: grid; grid-template-columns: 1fr 1fr; margin: 0.25rem calc(var(--out) * -1) 0 0; }
+.cal__arrows button { display: grid; place-items: center; height: var(--day); }
+.cal__arrows svg { width: 1rem; height: 1rem; color: var(--red); transform: rotate(90deg); }
+.cal__arrows button + button svg { transform: rotate(-90deg); }
+.cal__arrows [aria-disabled="true"] { opacity: 0.3; cursor: default; }
+
+.cal__days { width: calc(100% + var(--out)); margin-left: calc(var(--out) * -1); border-collapse: collapse; table-layout: fixed; }
+.cal__days th {
+  height: 2rem;
+  padding: 0;
+  font-size: var(--fs-small);
+  font-weight: 400;
+  color: var(--ink-muted);
+  text-transform: lowercase;
+}
+.cal__days td { height: var(--day); padding: 0; }
+/* Si può cliccare tutta la casella; il tondo dietro al numero è disegnato a parte */
+.cal__days button { position: relative; z-index: 0; display: block; width: 100%; height: var(--day); }
+.cal__days button::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  width: var(--day);
+  margin: auto;
+  border-radius: 50%;
+}
+.cal__days button:hover { color: var(--red-text); }
+.cal__days button:hover::before { box-shadow: inset 0 0 0 1px var(--red); }
+.cal__days [aria-current="date"] { color: var(--red-text); font-weight: 650; }
+.cal__days [aria-selected="true"] button { color: var(--white); font-weight: 650; forced-color-adjust: none; }
+.cal__days [aria-selected="true"] button::before { background: var(--red); }
+.cal__days button:focus-visible { outline: 0; }
+.cal__days button:focus-visible::before { outline: 2px solid var(--red); outline-offset: 2px; }
+
+.cal__months {
+  align-self: end; /* le righe dei mesi sono in linea con le settimane */
+  display: grid;
+  grid-template: repeat(6, var(--day)) / 1fr 1fr;
+  grid-auto-flow: column;
+  margin-right: calc(var(--out) * -1);
+  font-size: var(--fs-small);
+}
+.cal__months button { text-transform: lowercase; }
+.cal__months button:hover { color: var(--red-text); }
+.cal__months [aria-current="true"] { color: var(--red-text); font-weight: 700; }
+.cal button:disabled { color: var(--ink-muted); opacity: 0.45; cursor: default; }
+.cal button:disabled::before { box-shadow: none; }
+
+/* "Cancella": svuota il campo. Compare solo se c'è una risposta */
+.panel__inner .panel__clear {
+  justify-self: start;
+  padding-block: 0.35rem;
+  color: var(--ink-muted);
+  font-size: var(--fs-small);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.panel__inner .panel__clear:hover,
+.panel__inner .panel__clear.is-active { color: var(--red-text); }
+.cal .panel__clear { grid-column: 1 / -1; margin-top: var(--space-1); }
+
+/* Finestre molto strette: i mesi vanno sotto i giorni */
+@container modulo (max-width: 25.99rem) {
+  .cal { grid-template-columns: minmax(0, 1fr) 5rem; column-gap: 0; }
+  .cal__days,
+  .cal__months { grid-column: 1 / -1; }
+  .cal__days { width: calc(100% + 2 * var(--out)); }
+  .cal__months { grid-template: repeat(2, var(--day)) / repeat(6, 1fr); grid-auto-flow: row; margin-left: calc(var(--out) * -1); }
+}
+
+/* Consenso e invio, allineati alla colonna delle risposte */
+.form__end { grid-column: 2; display: grid; gap: var(--space-3); justify-items: start; padding-top: var(--space-3); }
+.check { position: relative; display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0 0.875rem; align-items: start; }
+.check input {
+  appearance: none;
+  -webkit-appearance: none;
+  display: grid;
+  place-items: center;
+  width: 1.5rem;
+  height: 1.5rem;
+  margin: 0;
+  border: var(--rule);
+  border-radius: 0;
+  background: none;
+  cursor: pointer;
+}
+.check input::before {
+  content: "";
+  width: 0.4rem;
+  height: 0.8rem;
+  margin-top: -0.2rem;
+  border: solid var(--white);
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+  visibility: hidden;
+}
+.check input:checked { background: var(--red); }
+.check input:checked::before { visibility: visible; }
+.check label { font-size: var(--fs-small); line-height: 1.45; }
+.check .field__error { grid-column: 2; padding: 0.25rem 0 0; }
 .form__status { padding: 0.75rem 1rem; border: var(--rule); font-size: var(--fs-small); }
 /* Campo trappola: fuori dallo schermo, invisibile alle persone */
 .form__hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }

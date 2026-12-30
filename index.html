@@ -27,8 +27,8 @@
   <link rel="icon" href="assets/icons/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png?v=2">
   <link rel="preload" href="assets/font/inter-tight-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="css/style.css?v=20261224d">
-  <script type="module" src="js/main.js?v=20261224d"></script>
+  <link rel="stylesheet" href="css/style.css?v=20261229a">
+  <script type="module" src="js/main.js?v=20261229a"></script>
 
   <!-- Dati strutturati per i motori di ricerca -->
   <script type="application/ld+json">
@@ -523,9 +523,16 @@
           <div class="split__text">
             <p class="subhead">Rates and booking terms are shared on request.</p>
 
-            <!-- Modulo: inviato a php/send.php (server Aruba). Funziona anche senza JavaScript. -->
-            <form class="form" action="php/send.php" method="post" data-form>
-              <h3 class="form__title">Tell us about your event</h3>
+            <!-- Modulo: inviato a php/send.php (server Aruba). Funziona anche senza JavaScript.
+                 È una tabella da compilare, con lo stesso disegno delle altre del sito: etichetta a sinistra, risposta a destra.
+                 data-error = messaggio che compare sotto il campo se manca o è sbagliato (js/form.js).
+                 Tendina e calendario su misura li aggiunge js/pickers.js, solo su computer: sul telefono si aprono quelli del telefono. -->
+            <form class="form" action="php/send.php" method="post" data-form
+              data-labels='{"choose":"Choose…","clear":"Clear","prev":"Previous month","next":"Next month","months":"Months"}'>
+              <div class="form__head">
+                <h3 class="lead">Tell us about your event</h3>
+                <p class="form__legend" aria-hidden="true"><span class="req">*</span> Required</p>
+              </div>
               <input type="hidden" name="lang" value="en">
               <input type="hidden" name="ts" value="" data-form-ts>
               <!-- Campo trappola per i bot: nascosto alle persone -->
@@ -534,43 +541,85 @@
                 <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
               </div>
 
-              <div class="field"><label for="f-name">Name and surname <span class="req" aria-hidden="true">*</span></label>
-                <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120"></div>
-              <div class="field"><label for="f-company">Company or brand <span class="req" aria-hidden="true">*</span></label>
-                <input id="f-company" name="company" type="text" autocomplete="organization" required maxlength="120"></div>
-              <div class="field"><label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
-                <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="160"></div>
-              <div class="field"><label for="f-phone">Phone <span class="opt">(optional)</span></label>
-                <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40"></div>
-              <div class="field"><label for="f-type">Type of event <span class="opt">(optional)</span></label>
-                <select id="f-type" name="event_type">
-                  <option value="">Choose…</option>
-              <option>Lunch among the vines</option>
-              <option>Olive grove party</option>
-              <option>Sunset barbecue</option>
-              <option>Picnic</option>
-              <option>Candlelit dinner in the woods</option>
-              <option>Product launches</option>
-              <option>Corporate dinners</option>
-              <option>Incentive trips</option>
-              <option>Workshops</option>
-              <option>Photo &amp; film</option>
-                  <option>Other</option>
-                </select></div>
-              <div class="field field--half"><label for="f-date">Preferred date <span class="opt">(optional)</span></label>
-                <input id="f-date" name="date" type="date" min="2026-01-01" max="2030-12-31" aria-describedby="f-date-hint">
-                <p class="hint" id="f-date-hint">Not sure yet? Leave it blank and tell us in the message</p></div>
-              <div class="field field--half"><label for="f-guests">Number of guests <span class="opt">(optional)</span></label>
-                <input id="f-guests" name="guests" type="number" inputmode="numeric" min="1" max="999" aria-describedby="f-guests-hint">
-                <p class="hint" id="f-guests-hint">From 20 to 200</p></div>
-              <div class="field"><label for="f-message">Message <span class="opt">(optional)</span></label>
-                <textarea id="f-message" name="message" rows="5" maxlength="4000"></textarea></div>
-              <div class="field field--check">
-                <input id="f-privacy" name="privacy" type="checkbox" value="yes" required>
-                <label for="f-privacy">I have read the <a href="privacy/">privacy notice</a> and agree to my data being used to answer this request. <span class="req" aria-hidden="true">*</span></label></div>
-              <p class="hint"><span class="req" aria-hidden="true">*</span> Required</p>
-              <button class="button" type="submit">Send request</button>
-              <p class="form__status" role="status" data-form-status hidden>This preview does not send messages: the form works once the site is on the server.</p>
+              <div class="form__rows">
+                <div class="field">
+                  <label for="f-name">Name and surname <span class="req" aria-hidden="true">*</span></label>
+                  <div class="field__body">
+                    <input id="f-name" name="name" type="text" autocomplete="name" required maxlength="120" data-error="Please enter your name.">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-company">Company or brand <span class="req" aria-hidden="true">*</span></label>
+                  <div class="field__body">
+                    <input id="f-company" name="company" type="text" autocomplete="organization" required maxlength="120" data-error="Please enter your company or brand.">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-email">Email <span class="req" aria-hidden="true">*</span></label>
+                  <div class="field__body">
+                    <input id="f-email" name="email" type="email" autocomplete="email" required maxlength="160" data-error="Please enter a valid email address.">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-phone">Phone <span class="opt">(optional)</span></label>
+                  <div class="field__body">
+                    <input id="f-phone" name="phone" type="tel" autocomplete="tel" maxlength="40">
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-type">Type of event <span class="opt">(optional)</span></label>
+                  <div class="field__body">
+                    <!-- Gli stessi due gruppi dell'indice in cima alla pagina -->
+                    <select id="f-type" name="event_type" data-picker="list">
+                      <option value="">Choose…</option>
+                      <optgroup label="Event styles">
+                        <option>Lunch among the vines</option>
+                        <option>Olive grove party</option>
+                        <option>Sunset barbecue</option>
+                        <option>Picnic</option>
+                        <option>Candlelit dinner in the woods</option>
+                      </optgroup>
+                      <optgroup label="For brands">
+                        <option>Product launches</option>
+                        <option>Corporate dinners</option>
+                        <option>Incentive trips</option>
+                        <option>Workshops</option>
+                        <option>Photo &amp; film</option>
+                      </optgroup>
+                      <option>Other</option>
+                    </select>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-date">Preferred date <span class="opt">(optional)</span></label>
+                  <div class="field__body">
+                    <input id="f-date" name="date" type="date" min="2026-01-01" max="2030-12-31" aria-describedby="f-date-hint" data-picker="date" data-error="Please choose a date from today onwards.">
+                    <p class="hint" id="f-date-hint">Not sure yet? Leave it blank and tell us in the message</p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-guests">Number of guests <span class="opt">(optional)</span></label>
+                  <div class="field__body field__body--inline">
+                    <input id="f-guests" name="guests" type="number" inputmode="numeric" min="1" max="999" aria-describedby="f-guests-hint" data-error="Please enter a valid number of guests.">
+                    <p class="hint" id="f-guests-hint">From 20 to 200</p>
+                  </div>
+                </div>
+                <div class="field">
+                  <label for="f-message">Message <span class="opt">(optional)</span></label>
+                  <div class="field__body">
+                    <textarea id="f-message" name="message" rows="4" maxlength="4000"></textarea>
+                  </div>
+                </div>
+
+                <div class="form__end">
+                  <div class="check">
+                    <input id="f-privacy" name="privacy" type="checkbox" value="yes" required data-error="Please accept the privacy notice.">
+                    <label for="f-privacy">I have read the <a href="privacy/">privacy notice</a> and agree to my data being used to answer this request. <span class="req" aria-hidden="true">*</span></label>
+                  </div>
+                  <button class="button form__send" type="submit">Send request</button>
+                  <p class="form__status" role="status" data-form-status hidden>This preview does not send messages: the form works once the site is on the server.</p>
+                </div>
+              </div>
             </form>
           </div>
           <div class="split__media">
@@ -598,7 +647,7 @@
           <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5"><rect x="8" y="8" width="16" height="16" rx="4.5"/><circle cx="16" cy="16" r="3.8"/></g><circle cx="20.6" cy="11.4" r="1.2" fill="currentColor"/></svg>
         </a></li>
         <li><a class="contact-icon" href="https://wa.me/393494064720" rel="noopener" aria-label="Chat on WhatsApp" title="Chat on WhatsApp">
-          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><path d="M16 7a9 9 0 0 0-7.7 13.6L7 25l4.5-1.2A9 9 0 1 0 16 7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M12.6 12.2c.3-.6.7-.6 1-.6h.5c.2 0 .4 0 .6.5l.8 1.9c.1.2.1.4 0 .6l-.6.8c-.1.2-.1.3 0 .5.6 1.1 1.5 2 2.6 2.6.2.1.3.1.5 0l.8-.9c.2-.2.4-.2.6-.1l1.9.9c.4.2.4.3.4.5 0 .4-.1 1.1-.6 1.6-.6.5-1.5.8-2.6.4-2.6-.9-4.6-2.9-5.6-5.4-.4-1.1-.1-2 .3-2.6z" fill="currentColor"/></svg>
+          <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><path d="M16 7a9 9 0 0 0-7.7 13.6L7 25l4.5-1.2A9 9 0 1 0 16 7z" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M20.77 18.09c-.26-.13-1.55-.76-1.79-.85-.24-.09-.41-.13-.59.13-.17.26-.67.85-.83 1.02-.15.18-.31.2-.57.07-.26-.13-1.1-.41-2.1-1.3-.78-.69-1.3-1.55-1.45-1.81-.15-.26-.02-.4.11-.53.12-.12.26-.31.39-.46.13-.15.17-.26.26-.44.09-.17.04-.33-.02-.46-.07-.13-.59-1.42-.81-1.94-.21-.51-.43-.44-.59-.45-.15-.01-.33-.01-.5-.01-.17 0-.46.07-.7.33-.24.26-.92.89-.92 2.18 0 1.29.94 2.53 1.07 2.71.13.17 1.84 2.82 4.47 3.95.62.27 1.11.43 1.49.55.63.2 1.2.17 1.65.1.5-.07 1.55-.63 1.77-1.24.22-.61.22-1.13.15-1.24-.07-.11-.24-.17-.5-.31z" fill="currentColor"/></svg>
         </a></li>
         <li><a class="contact-icon" href="mailto:ciao@toscanastory.com" aria-label="Email: ciao@toscanastory.com" title="Email: ciao@toscanastory.com">
           <svg viewBox="0 0 32 32" width="32" height="32" aria-hidden="true" focusable="false"><g fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" stroke-linecap="round"><rect x="7" y="9.5" width="18" height="13" rx="1.5"/><path d="M7.8 10.6 16 17l8.2-6.4"/></g></svg>
