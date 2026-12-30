@@ -104,6 +104,8 @@ if (!$errors) {
         'Content-Transfer-Encoding: 8bit',
     ]);
 
+    // A capo del sistema in tutto il testo: su Windows la posta vuole \r\n, e alcuni server rifiutano il solo \n
+    $body = preg_replace('~\r\n?|\n~', PHP_EOL, $body);
     // Su Windows il quinto parametro (-f) è ignorato: il mittente lo dà l'intestazione From
     if (mail(MAIL_TO, $subject, $body, $headers, '-f' . MAIL_FROM)) {
         header('Location: ' . $pages['thanks'], true, 303);
