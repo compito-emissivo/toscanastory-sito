@@ -92,3 +92,6 @@ jobs:
             echo Configurazione sul server:; cls -l ${DIR}web.config*;
             bye"
           echo "Sito caricato" >> "$GITHUB_STEP_SUMMARY"
+          # Pagine tolte dal sito: il caricamento qui sopra non cancella niente, quindi si tolgono qui, una per una.
+          # Va tolta anche la cartella: se resta vuota, il server risponde "Forbidden" invece di "pagina non trovata".
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP rm -f ${DIR}numeri/index.html; rmdir -f ${DIR}numeri; bye" || true

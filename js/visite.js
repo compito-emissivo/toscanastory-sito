@@ -1,5 +1,5 @@
 /* Contatore delle visite: dice al server (php/visite.php) che c'è stata una visita, il tocco su un contatto
-   o un cambio di lingua. I totali si leggono nella pagina riservata /numeri/.
+   o un cambio di lingua. I totali si leggono in una pagina riservata (README, "Numeri del sito").
 
    Non usa cookie, non scrive niente nel telefono o nel computer di chi visita e non manda nulla che lo riconosca.
    Se cambia quello che si manda, va aggiornata l'informativa privacy (tutte e due le lingue).
