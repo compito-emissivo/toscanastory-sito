@@ -69,16 +69,6 @@ jobs:
           case "$DIR" in */) ;; *) DIR="$DIR/";; esac
           echo "Cartella di destinazione: $DIR (dominio)"
           FTP="set ftp:ssl-allow yes; set ssl:verify-certificate no;"
-          # web.config: si parte SEMPRE dall'originale di Aruba (web.config.vecchio-sito),
-          # si toglie la regola verso public/ e si aggiungono i tipi .webp/.woff2.
-          # (Un web.config scritto da zero dava "Runtime Error" su questo hosting.)
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP get ${DIR}web.config.vecchio-sito -o /tmp/originale.config; bye" || true
-          if [ -s /tmp/originale.config ]; then
-            python3 tools/prepara_webconfig.py /tmp/originale.config /tmp/web.config
-            lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP put /tmp/web.config -o ${DIR}web.config; bye" && echo "web.config aggiornato"
-          else
-            echo "web.config.vecchio-sito non trovato: web.config del server lasciato com'è"
-          fi
           # Carica solo file nuovi o cambiati. Non cancella nulla sul server
           # (il vecchio sito resta finché non lo togliamo a mano).
           # --no-perms: l'FTP di Aruba Windows non accetta il cambio permessi (SITE CHMOD).
@@ -95,3 +85,7 @@ jobs:
           # Pagine tolte dal sito: il caricamento qui sopra non cancella niente, quindi si tolgono qui, una per una.
           # Va tolta anche la cartella: se resta vuota, il server risponde "Forbidden" invece di "pagina non trovata".
           lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP rm -f ${DIR}numeri/index.html; rmdir -f ${DIR}numeri; bye" || true
+          # Per ultima la configurazione del server. Lo script parte SEMPRE dall'originale di Aruba (web.config.vecchio-sito),
+          # perché un web.config scritto da zero dava "Runtime Error" su questo hosting. La carica solo se è cambiata,
+          # poi apre il sito: se qualcosa non risponde come deve, rimette quella di prima e la pubblicazione risulta fallita.
+          DIR="$DIR" bash tools/pubblica_webconfig.sh
