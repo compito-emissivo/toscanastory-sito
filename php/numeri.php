@@ -1,9 +1,10 @@
 <?php
 /**
- * Toscana Story · pagina riservata con i numeri del sito. L'indirizzo da ricordare è www.toscanastory.com/numeri/.
+ * Toscana Story · pagina riservata con i numeri del sito.
  *
  * Mostra i totali raccolti da php/counter.php, un mese alla volta oppure gli ultimi dodici.
- * Per entrare serve la password: la gestisce php/access.php.
+ * Si apre solo con il suo indirizzo completo, che finisce con una chiave segreta, e con la password: li gestisce php/access.php.
+ * La chiave non va mai scritta nel codice, che è pubblico.
  */
 declare(strict_types=1);
 ini_set('display_errors', '0');
@@ -15,6 +16,13 @@ const MONTHS = ['', 'gennaio', 'febbraio', 'marzo', 'aprile', 'maggio', 'giugno'
 const WEEKDAYS = ['domenica', 'lunedì', 'martedì', 'mercoledì', 'giovedì', 'venerdì', 'sabato'];
 const ARROW = '<svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true" focusable="false">'
     . '<path d="m2.5 5.25 5.5 5.5 5.5-5.5" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
+
+// Senza la chiave nell'indirizzo questa pagina non esiste: stessa risposta di un indirizzo inventato
+if (!Access::hasUrlKey()) {
+    http_response_code(404);
+    readfile(__DIR__ . '/../404.html');
+    exit;
+}
 
 // La pagina non va in memoria nel browser, non finisce su Google e non carica niente da altri siti
 header('Cache-Control: no-store');
@@ -62,7 +70,7 @@ if (($_SERVER['REQUEST_METHOD'] ?? '') === 'POST') {
             break;
     }
     if ($done) {
-        header('Location: numeri.php', true, 303); // così ricaricando la pagina non si rimanda il modulo
+        header('Location: ' . Access::url(), true, 303); // così ricaricando la pagina non si rimanda il modulo
         exit;
     }
 }
@@ -71,7 +79,6 @@ if (!Access::isIn()) {
     page_password($code, $error, $info);
     exit;
 }
-Access::stay();
 page_numbers();
 
 // ---------- Pagina 1: la password ----------
@@ -91,7 +98,7 @@ function page_password(string $code, string $error, string $info): void
                    : 'Le visite del sito, solo per chi ha la password.' ?></p>
     <?php if ($info !== ''): ?><p class="numbers-status" role="status"><?= e($info) ?></p><?php endif ?>
 
-    <form class="numbers-login" method="post"<?= $choose ? ' action="numeri.php?link=' . e(rawurlencode($code)) . '"' : ' action="numeri.php"' ?>>
+    <form class="numbers-login" method="post" action="<?= e(Access::url($choose ? ['link' => $code] : [])) ?>">
       <!-- Nome utente nascosto: serve solo ai telefoni e ai browser per ricordare la password -->
       <input type="text" name="username" value="Numeri Toscana Story" autocomplete="username" hidden>
       <div class="form__rows">
@@ -112,7 +119,7 @@ function page_password(string $code, string $error, string $info): void
     <?php if (!$choose): ?>
     <h2>Prima volta, o password dimenticata?</h2>
     <p>Ti arriva una mail a <?= e(Access::MAIL) ?> con il link per sceglierla.</p>
-    <form method="post" action="numeri.php"><button class="link-button" name="action" value="link">Manda il link</button></form>
+    <form method="post" action="<?= e(Access::url()) ?>"><button class="link-button" name="action" value="link">Manda il link</button></form>
     <?php endif ?>
   </main>
     <?php
@@ -152,7 +159,7 @@ function page_numbers(): void
     ?>
   <header class="site-header">
     <a class="site-header__logo" href="../"><img src="../assets/logo/toscana-story-logo.svg" alt="Toscana Story, vai al sito" width="324" height="247"></a>
-    <form method="post" action="numeri.php"><button class="link-button" name="action" value="leave">Esci</button></form>
+    <form method="post" action="<?= e(Access::url()) ?>"><button class="link-button" name="action" value="leave">Esci</button></form>
   </header>
 
   <main class="section" id="main">
@@ -172,7 +179,7 @@ function page_numbers(): void
           <?= month_link($month->modify('+1 month'), $first, $now, 'next') ?>
         </div>
         <?php endif ?>
-        <a class="period__switch" href="numeri.php<?= $year ? '' : '?vista=anno' ?>"><?= $year ? 'Mese per mese' : 'Ultimi 12 mesi' ?></a>
+        <a class="period__switch" href="<?= e(Access::url($year ? [] : ['vista' => 'anno'])) ?>"><?= $year ? 'Mese per mese' : 'Ultimi 12 mesi' ?></a>
       </nav>
 
       <dl class="stats">
@@ -219,6 +226,12 @@ function page_numbers(): void
           <li>Non si conta chi ha chiesto al browser di non essere seguito: le visite vere sono un po’ di più.</li>
           <li>Si conta <?= e(since($first)) ?>.</li>
         </ul>
+        <h2 class="group__title">Chi può aprire questa pagina</h2>
+        <ul>
+          <li>Chi ha il suo indirizzo completo, quello che vedi adesso nella barra del browser, e la password. Con un indirizzo diverso esce «pagina non trovata».</li>
+          <li>Su ogni dispositivo la password si rimette una volta al mese.</li>
+          <li>Per togliere l’accesso a qualcuno si cambia la password: premi «Esci», poi «Manda il link». Chi era entrato con quella vecchia esce subito.</li>
+        </ul>
       </section>
     </div>
   </main>
@@ -243,7 +256,7 @@ function page_top(): void
   <link rel="icon" href="../assets/icons/favicon.svg?v=2" type="image/svg+xml">
   <link rel="apple-touch-icon" href="../apple-touch-icon.png?v=2">
   <link rel="stylesheet" href="../css/style.css?v=20261230a">
-  <link rel="stylesheet" href="../css/numeri.css?v=20261230a">
+  <link rel="stylesheet" href="../css/numeri.css?v=20261231a">
 </head>
 <body>
     <?php
@@ -266,7 +279,7 @@ function month_link(DateTimeImmutable $month, string $first, DateTimeImmutable $
     if ($key < substr($first, 0, 7) || $key > $now->format('Y-m')) {
         return '<span aria-hidden="true">' . ARROW . '</span>';
     }
-    return '<a rel="' . $rel . '" href="numeri.php?mese=' . $key . '" aria-label="' . e(month_name($month)) . '">' . ARROW . '</a>';
+    return '<a rel="' . $rel . '" href="' . e(Access::url(['mese' => $key])) . '" aria-label="' . e(month_name($month)) . '">' . ARROW . '</a>';
 }
 
 /**

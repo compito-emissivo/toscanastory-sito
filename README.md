@@ -10,7 +10,6 @@ Inglese in `/`, italiano in `/it/`.
 | `index.html`, `it/` | Pagine principali (EN, IT) |
 | `privacy/`, `it/privacy/` | Informativa privacy e cookie |
 | `thanks/`, `it/grazie/` | Conferma dopo l'invio del modulo |
-| `numeri/` | Indirizzo della pagina riservata con le visite del sito |
 | `css/style.css` | Tutto lo stile; i colori sono variabili in cima al file (`css/numeri.css` è solo per la pagina riservata) |
 | `js/` | Menu, selettore lingua, foto a schermo intero, modulo (controllo dei campi, tendina e calendario), contatore delle visite |
 | `php/send.php` | Riceve il modulo e invia l'email a ciao@toscanastory.com |
@@ -74,10 +73,17 @@ Per mandare newsletter o pubblicità invece servirebbe un consenso a parte, faco
 
 ## Numeri del sito
 
-Le visite si leggono su **www.toscanastory.com/numeri/**, con una password sola per tutti.
-La prima volta, o se ci si dimentica la password, "Manda il link" spedisce a ciao@toscanastory.com il link per sceglierla.
-Quando la si cambia, chi era entrato con quella vecchia esce.
+Le visite si leggono in una pagina riservata, `php/numeri.php`. Per vederla servono due cose:
 
+1. **l'indirizzo completo**, che finisce con una chiave impossibile da indovinare (`?chiave=…`): senza, esce "pagina non trovata".
+   Questo repository è pubblico, quindi l'indirizzo completo non va mai scritto qui. Si ritrova nella mail con il link per la password;
+2. **la password**, una sola per tutti, che ogni dispositivo chiede una volta al mese.
+   Quando la si cambia, chi era entrato con quella vecchia esce.
+
+La prima volta, o se ci si dimentica la password, "Manda il link" spedisce a ciao@toscanastory.com il link per sceglierla.
+
+- **Cambiare l'indirizzo.** Quello vecchio smette subito di funzionare. La chiave nuova deve essere a caso, come quella che dà
+  `openssl rand -hex 16`, e in `php/access.php` (`URL_KEY_HASH`) va solo la sua impronta: `printf %s 'CHIAVE' | openssl dgst -sha256`.
 - **Come conta.** `js/visite.js`, presente in ogni pagina, avvisa `php/visite.php`, che aggiunge 1 ai totali in `php/counter.php`.
   Cosa vale come visita, quali robot si scartano e quali siti si riconoscono è scritto nei commenti di quei file.
 - **Dove sono i dati.** Sul server, nella cartella `App_Data` (dal browser non si apre): un file al mese, `visite-AAAA-MM.json`.
