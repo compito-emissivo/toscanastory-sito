@@ -16,13 +16,20 @@ Inglese in `/`, italiano in `/it/`.
 | `php/` (gli altri file) | Contatore delle visite e pagina riservata |
 | `assets/` | Logo, font, icone, foto per il web |
 | `foto-originali/` | Foto originali (non vanno online) |
-| `tools/` | Script per ottimizzare le foto e per la configurazione del server (non vanno online) |
+| `tools/` | Script per ottimizzare le foto, caricare i file e preparare la configurazione del server (non vanno online) |
 
 ## Come si pubblica
 
 Ogni modifica salvata sul ramo `main` va online da sola in circa un minuto
 (workflow `.github/workflows/pubblica.yml`). Si può anche lanciare a mano da
 **Actions → Pubblica su Aruba → Run workflow**.
+
+Si caricano solo i file nuovi o cambiati, così le altre pagine restano sempre aperte mentre si pubblica.
+Lo fa `tools/pubblica_file.sh`: confronta ogni file con quello che sta su Aruba, carica quelli diversi e poi controlla
+che siano arrivati giusti. Due conseguenze:
+
+- un file cambiato a mano sul server torna uguale a quello di GitHub alla prima pubblicazione: le modifiche si fanno sempre qui;
+- un file tolto da GitHub resta sul server: per toglierlo ci vuole una riga in `pubblica.yml` (c'è già un esempio).
 
 I dati FTP di Aruba si inseriscono una sola volta in
 **Settings → Secrets and variables → Actions**: `FTP_HOST` (ftp.toscanastory.com), `FTP_USER`, `FTP_PASSWORD`, `FTP_DIR` (`/`).

@@ -22,6 +22,7 @@ concurrency:
 jobs:
   pubblica:
     runs-on: ubuntu-latest
+    timeout-minutes: 15       # di solito ne bastano due: se Aruba non risponde, non resta appesa per ore
     steps:
       - name: Scarica il codice
         uses: actions/checkout@v4
@@ -68,23 +69,12 @@ jobs:
           if [ -z "$DIR" ] || [ "$DIR" = "/" ]; then DIR="/toscanastory.com/"; fi
           case "$DIR" in */) ;; *) DIR="$DIR/";; esac
           echo "Cartella di destinazione: $DIR (dominio)"
-          FTP="set ftp:ssl-allow yes; set ssl:verify-certificate no;"
-          # Carica solo file nuovi o cambiati. Non cancella nulla sul server
+          # Carica solo i file nuovi o cambiati: le pagine rimaste uguali non vengono toccate. Non cancella nulla sul server
           # (il vecchio sito resta finché non lo togliamo a mano).
-          # --no-perms: l'FTP di Aruba Windows non accetta il cambio permessi (SITE CHMOD).
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "
-            $FTP
-            mirror --reverse --only-newer --no-perms --parallel=4 --verbose \
-              --exclude-glob .git/ --exclude-glob .github/ \
-              --exclude-glob tools/ --exclude-glob foto-originali/ \
-              --exclude-glob README.md --exclude-glob .gitignore --exclude-glob .htaccess --exclude-glob web.config \
-              ./ $DIR;
-            echo Configurazione sul server:; cls -l ${DIR}web.config*;
-            bye"
-          echo "Sito caricato" >> "$GITHUB_STEP_SUMMARY"
+          DIR="$DIR" bash tools/pubblica_file.sh
           # Pagine tolte dal sito: il caricamento qui sopra non cancella niente, quindi si tolgono qui, una per una.
           # Va tolta anche la cartella: se resta vuota, il server risponde "Forbidden" invece di "pagina non trovata".
-          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "$FTP rm -f ${DIR}numeri/index.html; rmdir -f ${DIR}numeri; bye" || true
+          lftp -u "$FTP_USER","$FTP_PASSWORD" "$FTP_HOST" -e "set ftp:ssl-allow yes; set ssl:verify-certificate no; rm -f ${DIR}numeri/index.html; rmdir -f ${DIR}numeri; bye" || true
           # Per ultima la configurazione del server. Lo script parte SEMPRE dall'originale di Aruba (web.config.vecchio-sito),
           # perché un web.config scritto da zero dava "Runtime Error" su questo hosting. La carica solo se è cambiata,
           # poi apre il sito: se qualcosa non risponde come deve, rimette quella di prima e la pubblicazione risulta fallita.
