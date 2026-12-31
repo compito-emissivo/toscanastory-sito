@@ -20,8 +20,13 @@ http_response_code(204);
 
 $userAgent = (string)($_SERVER['HTTP_USER_AGENT'] ?? '');
 
-// Non si contano: richieste che partono da altri siti, robot, e chi è entrato nella pagina dei numeri
-if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin' || Counter::isBot($userAgent) || Access::isOurs()) {
+// Non si contano: richieste che partono da altri siti e robot
+if (($_SERVER['HTTP_SEC_FETCH_SITE'] ?? 'same-origin') !== 'same-origin' || Counter::isBot($userAgent)) {
+    exit;
+}
+// Nemmeno i titolari e chi lavora al sito. Il loro cookie riparte da capo, così vale finché tornano almeno una volta l'anno
+if (Access::isExcluded()) {
+    Access::exclude();
     exit;
 }
 

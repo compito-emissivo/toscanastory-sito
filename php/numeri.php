@@ -222,9 +222,13 @@ function page_numbers(): void
           <li>Sono visite, non persone: ogni arrivo sul sito vale una visita. Chi cambia lingua o ricarica la pagina non conta due volte, chi torna più tardi sì.</li>
           <li>«Diretto» vuol dire che il browser non dice da dove arriva la persona: indirizzo scritto a mano, link su WhatsApp o in una mail, QR code.</li>
           <li>Il Paese è approssimativo: si ricava dal fuso orario del telefono o del computer.</li>
-          <li>Le visite da questo dispositivo non si contano finché non premi «Esci». Per provare il contatore usa un altro telefono.</li>
-          <li>Non si conta chi ha chiesto al browser di non essere seguito: le visite vere sono un po’ di più.</li>
           <li>Si conta <?= e(since($first)) ?>.</li>
+        </ul>
+        <h2 class="group__title">Chi non si conta</h2>
+        <ul>
+          <li>Chi ha messo la password in questa pagina, da quel browser. Vale anche dopo «Esci»: per provare il contatore apri il sito in incognito.</li>
+          <li>I titolari, dopo aver aperto una volta questo link in ogni browser che usano: <a href="non-contarmi.php">www.toscanastory.com/php/non-contarmi.php</a></li>
+          <li>Chi ha chiesto al browser di non essere seguito: le visite vere sono un po’ di più.</li>
         </ul>
         <h2 class="group__title">Chi può aprire questa pagina</h2>
         <ul>

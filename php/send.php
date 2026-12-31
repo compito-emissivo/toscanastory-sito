@@ -43,7 +43,7 @@ function count_request(): void
 {
     try {
         @include_once __DIR__ . '/access.php';
-        if (!Access::isOurs()) {
+        if (!Access::isExcluded()) {
             Counter::add(['contact' => 'form']);
         }
     } catch (Throwable) {
