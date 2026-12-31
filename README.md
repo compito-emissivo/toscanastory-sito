@@ -85,7 +85,7 @@ I testi sono in `privacy/index.html` (inglese) e `it/privacy/index.html` (italia
 a ogni modifica si aggiornano tutti e due, con la data in cima. Il nome del titolare è anche in fondo a tutte le pagine.
 
 Il banner dei cookie non c'è perché chi visita il sito non riceve cookie e non viene contattato nessun servizio esterno, e l'informativa lo dice.
-Anche le visite le conta il sito da solo (vedi "Numeri del sito"): l'unico cookie è quello di chi entra nella pagina riservata.
+Anche le visite le conta il sito da solo (vedi "Numeri del sito"): i due cookie che ci sono, tecnici, li riceve solo chi gestisce il sito.
 Quindi **prima** di aggiungere qualcosa che arriva da un altro sito (altre statistiche, mappe, video, pixel, font, chat):
 
 1. si aggiornano le due informative (cosa si aggiunge, chi riceve i dati, per quanto tempo);
@@ -107,6 +107,10 @@ La prima volta, o se ci si dimentica la password, "Manda il link" spedisce a cia
 
 - **Cambiare l'indirizzo.** Quello vecchio smette subito di funzionare. La chiave nuova deve essere a caso, come quella che dà
   `openssl rand -hex 16`, e in `php/access.php` (`URL_KEY_HASH`) va solo la sua impronta: `printf %s 'CHIAVE' | openssl dgst -sha256`.
+- **Non contare i titolari e chi lavora al sito.** Basta aprire una volta **www.toscanastory.com/php/non-contarmi.php** in ogni browser
+  che si usa, sul telefono e sul computer: non mostra i numeri e non chiede password. Nei browser dove è già stata messa
+  la password non serve. Il browser se lo ricorda con un cookie di 400 giorni, che riparte a ogni visita:
+  in incognito, o cancellando i cookie, si torna a contare.
 - **Come conta.** `js/visite.js`, presente in ogni pagina, avvisa `php/visite.php`, che aggiunge 1 ai totali in `php/counter.php`.
   Cosa vale come visita, quali robot si scartano e quali siti si riconoscono è scritto nei commenti di quei file.
 - **Dove sono i dati.** Sul server, nella cartella `App_Data` (dal browser non si apre): un file al mese, `visite-AAAA-MM.json`.

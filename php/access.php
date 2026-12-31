@@ -1,6 +1,6 @@
 <?php
 /**
- * Toscana Story · accesso alla pagina riservata dei numeri (php/numeri.php).
+ * Toscana Story · accesso alla pagina riservata dei numeri (php/numeri.php) e browser da non contare nelle visite.
  *
  * Per vederla servono due cose:
  * 1. l'indirizzo completo, che finisce con una chiave impossibile da indovinare (?chiave=…): senza, la pagina risponde
@@ -9,7 +9,11 @@
  *    a ciao@toscanastory.com: così la decide solo chi legge quella posta.
  * Questo codice è pubblico, quindi la chiave non c'è: c'è solo la sua impronta, da cui non si può ricavare.
  *
- * La password si rimette una volta al mese, grazie a un cookie firmato. Lo riceve solo chi la mette, mai chi visita il sito.
+ * La password si rimette una volta al mese, grazie a un cookie firmato.
+ *
+ * I titolari e chi lavora al sito non si contano: il loro browser ha un altro cookie, che arriva con la password
+ * oppure aprendo php/non-contarmi.php. È uguale per tutti e dice solo "non contare", quindi non riconosce nessuno.
+ * Chi visita il sito non riceve né l'uno né l'altro. Se cambia qualcosa qui, va aggiornata l'informativa privacy (tutte e due le lingue).
  */
 declare(strict_types=1);
 
@@ -27,7 +31,8 @@ final class Access
     private const FILE = 'visite-accesso';          // App_Data/visite-accesso.json
     private const COOKIE = 'numeri';
     private const STAY = 30 * 86400;                // un mese da quando si mette la password, poi si rimette
-    private const COOKIE_LIFE = 365 * 86400;        // il cookie resta di più: scaduto il mese non fa entrare, ma dice ancora di non contare
+    private const OUT_COOKIE = 'nonconta';
+    private const OUT_LIFE = 400 * 86400;           // il massimo che i browser accettano; riparte a ogni visita (php/visite.php)
     private const LINK_LIFE = 3600;                 // il link nella mail vale un'ora
     private const MAX_LINKS = 5;                    // mail al giorno, per non riempire la casella se qualcuno preme a ripetizione
     private const MAX_WRONG = 20;                   // password sbagliate in un'ora: poi per un po' si entra solo con il link
@@ -54,18 +59,12 @@ final class Access
 
     // ---------- Entrare e uscire ----------
 
-    /** Vero se su questo dispositivo la password è stata messa da meno di un mese. */
+    /** Vero se in questo browser la password è stata messa da meno di un mese. */
     public static function isIn(): bool
     {
         $since = self::since();
         // Un minuto di margine in avanti: se i server di Aruba sono più d'uno, i loro orologi possono essere un po' diversi
         return $since !== null && $since < time() + 60 && $since > time() - self::STAY;
-    }
-
-    /** Vero se su questo dispositivo è stata messa la password, anche più di un mese fa: le sue visite non si contano. */
-    public static function isOurs(): bool
-    {
-        return self::since() !== null;
     }
 
     /** Controlla la password e, se è giusta, fa entrare. */
@@ -91,7 +90,22 @@ final class Access
 
     public static function leave(): void
     {
-        self::cookie('', 1);
+        self::cookie(self::COOKIE, '', 1);
+        self::exclude(); // «Esci» chiude la pagina dei numeri, ma le visite di questo browser restano fuori dal conteggio
+    }
+
+    // ---------- Browser da non contare ----------
+
+    /** Vero se le visite di questo browser non si contano: ha aperto php/non-contarmi.php, o ci è stata messa la password. */
+    public static function isExcluded(): bool
+    {
+        return isset($_COOKIE[self::OUT_COOKIE]) || self::since() !== null;
+    }
+
+    /** Da adesso le visite di questo browser non si contano. Se era già escluso, il tempo riparte da capo. */
+    public static function exclude(): void
+    {
+        self::cookie(self::OUT_COOKIE, '1', time() + self::OUT_LIFE);
     }
 
     // ---------- Scegliere la password ----------
@@ -164,14 +178,15 @@ final class Access
 
     // ---------- Parti interne ----------
 
-    /** Fa entrare questo dispositivo: il mese comincia adesso. */
+    /** Fa entrare questo browser: il mese comincia adesso. */
     private static function stay(): void
     {
         $now = (string)time();
-        self::cookie($now . '.' . self::sign($now, self::data()['key'] ?? ''), time() + self::COOKIE_LIFE);
+        self::cookie(self::COOKIE, $now . '.' . self::sign($now, self::data()['key'] ?? ''), time() + self::STAY);
+        self::exclude();
     }
 
-    /** Quando è stata messa la password su questo dispositivo: null se mai, o se da allora è stata cambiata. */
+    /** Quando è stata messa la password in questo browser: null se mai, o se da allora è stata cambiata. */
     private static function since(): ?int
     {
         $cookie = $_COOKIE[self::COOKIE] ?? '';
@@ -198,10 +213,10 @@ final class Access
         return hash_hmac('sha256', $time, $key);
     }
 
-    /** Il cookie vale solo per le pagine dentro php/: con le altre pagine del sito non parte mai. */
-    private static function cookie(string $value, int $expires): void
+    /** I cookie valgono solo per le pagine dentro php/: con le altre pagine del sito non partono mai. */
+    private static function cookie(string $name, string $value, int $expires): void
     {
-        setcookie(self::COOKIE, $value, [
+        setcookie($name, $value, [
             'expires' => $expires,
             'path' => '/php/',
             'secure' => true,
